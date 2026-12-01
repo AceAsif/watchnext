@@ -6,10 +6,13 @@
 //     watch count (watched[k].n), so Stats count the extra time. watched[k].at — the date you
 //     FIRST watched it — is never touched.
 //   - When every episode is ticked the round ends by itself; you can also end it early.
-// Finished rounds go to show.rewatchLog = [{ round, started, finished, eps }] (newest last).
+// Finished rounds go to show.rewatchLog = [{ round, started, finished, eps, arch: true }] (newest last).
+// When a round ends, the date of each episode ticked in it moves to show.oldViews (store/oldViews.js)
+// so those viewings stay in the year they happened; `arch` marks a round whose dates were kept.
 // All of it rides the show's own sync doc and backups (it is part of the show record).
 
 import { epKey } from './showLogic.js';
+import { archiveRound } from '../store/oldViews.js';
 
 export const LOG_MAX = 20;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -95,8 +98,11 @@ export function endRewatch(show, nowIso) {
   const { rewatch, ...rest } = show;
   const eps = Object.keys(isObj(rewatch.done) ? rewatch.done : {}).length;
   const log = rewatchLog(show);
-  const next = eps ? [...log, { round: rewatch.round, started: isoOk(rewatch.started) ? rewatch.started : nowIso, finished: nowIso, eps }].slice(-LOG_MAX) : log;
-  return next.length ? { ...rest, rewatchLog: next } : (() => { const { rewatchLog: _l, ...r } = rest; return r; })(); // eslint-disable-line no-unused-vars
+  const next = eps ? [...log, { round: rewatch.round, started: isoOk(rewatch.started) ? rewatch.started : nowIso, finished: nowIso, eps, arch: true }].slice(-LOG_MAX) : log;
+  const oldViews = eps ? archiveRound(rest.oldViews, rewatch.done) : rest.oldViews;
+  const out = next.length ? { ...rest, rewatchLog: next } : (() => { const { rewatchLog: _l, ...r } = rest; return r; })(); // eslint-disable-line no-unused-vars
+  if (oldViews) out.oldViews = oldViews;
+  return out;
 }
 
 // After a tick: is the round complete (every aired episode done)?

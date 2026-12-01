@@ -42,6 +42,7 @@ import { sanitizeLog } from '../components/hitLogic.js';
 import { cleanEmail } from './accountEmail.js';
 import { mergeNotes } from './notes.js';
 import { mergeEpRatings } from './epRatings.js';
+import { mergeOldViews } from './oldViews.js';
 import { runWipe, wipeDecision, isValidWipe, readMeta, writeMeta } from './wipeLogic.js';
 import { mergeWatched } from './watchedMerge.js';
 import { createBaseTracker, mergeWatchedOnPull } from './liveShowMerge.js';
@@ -412,6 +413,10 @@ async function pullAndMerge(forUid) {
       const epRatings = mergeEpRatings(local.epRatings, remote.epRatings);
       if (epRatings) merged.epRatings = epRatings;
       else delete merged.epRatings;
+      // Dates of past rewatches / "+1"s: a union too, so neither device loses the other's.
+      const oldViews = mergeOldViews(local.oldViews, remote.oldViews);
+      if (oldViews) merged.oldViews = oldViews;
+      else delete merged.oldViews;
       s.shows[d.id] = merged;
     });
 

@@ -45,7 +45,7 @@ t('progress, completion and ending: the round goes into the log; first dates unt
   assert.equal(R.roundComplete(s, TODAY), true);
   s = R.endRewatch(s, T2);
   assert.equal(R.isRewatching(s), false); assert.equal('rewatch' in s, false);
-  assert.deepEqual(s.rewatchLog, [{ round: 2, started: T1, finished: T2, eps: 3 }]);
+  assert.deepEqual(s.rewatchLog, [{ round: 2, started: T1, finished: T2, eps: 3, arch: true }]);
   assert.equal(s.watched['1x1'].at, W1); assert.equal(s.watched['2x1'].n, 2);
   assert.equal(R.startRewatch(s, T2).rewatch.round, 3, 'the next rewatch is round 3');
 });

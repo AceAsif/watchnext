@@ -16,6 +16,7 @@
 // a plain object can rewrite its prototype.
 import { mergeNotes, withMovieNote, movieNoteOf } from './notes.js';
 import { mergeEpRatings } from './epRatings.js';
+import { mergeOldViews } from './oldViews.js';
 import { fillGoals } from '../components/goalsLogic.js';
 import { fillHidden } from '../components/hiddenLogic.js';
 import { fillLists } from '../components/listsLogic.js';
@@ -73,6 +74,11 @@ function mergeShow(local, back) {
   delete out.epRatings;
   const epRatings = mergeEpRatings(local.epRatings, back.epRatings);
   if (epRatings) out.epRatings = epRatings;
+
+  // dates of past rewatches / "+1"s: union (cleaned), so a restore never drops a date either side has
+  delete out.oldViews;
+  const oldViews = mergeOldViews(local.oldViews, back.oldViews);
+  if (oldViews) out.oldViews = oldViews;
 
   // library / watchlist: being in the library beats being on the watchlist
   // (only written when the value actually changes, so a show that simply never
@@ -140,6 +146,9 @@ export function mergeBackup(local, backup) {
       const er = mergeEpRatings(undefined, copy.epRatings); // sanitise episode ratings too
       delete copy.epRatings;
       if (er) copy.epRatings = er;
+      const ov = mergeOldViews(undefined, copy.oldViews); // and the dates of past rewatches
+      delete copy.oldViews;
+      if (ov) copy.oldViews = ov;
       shows[id] = copy;
       summary.showsAdded++;
       summary.watchesAdded += Object.keys(copy.watched).length;

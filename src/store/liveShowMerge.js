@@ -25,6 +25,7 @@
 import { mergeWatched } from './watchedMerge.js';
 import { mergeNotes } from './notes.js';
 import { mergeEpRatings } from './epRatings.js';
+import { mergeOldViews } from './oldViews.js';
 
 const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -58,8 +59,8 @@ export function applyRemoteShow(local, remote, base) {
     const mine = local[key];
     if (known && sameValue(mine, base[key])) continue; // not touched here: the cloud copy stands
     if (mine === undefined) { delete out[key]; continue; } // removed here, not uploaded yet
-    if (key === 'notes' || key === 'epRatings') {
-      const merged = key === 'notes' ? mergeNotes(mine, remote[key]) : mergeEpRatings(mine, remote[key]);
+    if (key === 'notes' || key === 'epRatings' || key === 'oldViews') {
+      const merged = key === 'notes' ? mergeNotes(mine, remote[key]) : key === 'epRatings' ? mergeEpRatings(mine, remote[key]) : mergeOldViews(mine, remote[key]);
       if (merged) out[key] = merged; else delete out[key];
     } else {
       out[key] = mine;

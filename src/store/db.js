@@ -4,6 +4,7 @@ import { cleanRegion } from '../components/regionLogic.js';
 import { blockedByWipe } from './wipeLogic.js';
 import { setNoteIn, withNotes, withMovieNote } from './notes.js';
 import { setRatingIn, withEpRatings } from './epRatings.js';
+import { addOldView, removeOldView } from './oldViews.js';
 import { cleanRating } from '../components/starsLogic.js';
 import { setGoal, mergeGoals, sameGoals } from '../components/goalsLogic.js';
 import { setHidden, mergeHidden, sameHidden } from '../components/hiddenLogic.js';
@@ -801,7 +802,11 @@ function logEpisodeRewatch__raw(id, season, episode, runtimeMin) {
     map[k] = existing
       ? { ...existing, last: new Date().toISOString(), n: (existing.n || 1) + 1, min: runtimeMin || existing.min } // `at` (first watch) is kept
       : { at: new Date().toISOString(), min: runtimeMin || show.runtimeMin || null, n: 1 };
-    s.shows[id] = { ...show, watched: map, ...resumePatch(show), ...followPatch(show) };
+    const next = { ...show, watched: map, ...resumePatch(show), ...followPatch(show) };
+    // The previous "+1" date is not `last` any more: keep it so that viewing stays in its own year (oldViews.js).
+    const ov = existing && typeof existing.last === 'string' ? addOldView(show.oldViews, k, existing.last) : undefined;
+    if (ov) next.oldViews = ov;
+    s.shows[id] = next;
   });
   markShowDirty(id);
   return prev;
@@ -821,7 +826,13 @@ export function undoEpisodeRewatch(id, season, episode, prev) {
     const map = { ...show.watched };
     if (prev && typeof prev === 'object') map[k] = { ...prev };
     else delete map[k];
-    s.shows[id] = { ...show, watched: map };
+    const next = { ...show, watched: map };
+    // Undo of a second "+1": that +1 had saved the older `last` in oldViews; take it out again (it is `last` once more).
+    if (prev && typeof prev.last === 'string' && show.oldViews) {
+      const ov = removeOldView(show.oldViews, k, prev.last);
+      if (ov) next.oldViews = ov; else delete next.oldViews;
+    }
+    s.shows[id] = next;
     done = true;
   });
   if (done) markShowDirty(id);
