@@ -150,7 +150,7 @@ export default function CalendarGrid({ items, onOpen }) {
                     fontSize: 10,
                     fontWeight: 700,
                     background: 'var(--amber)',
-                    color: '#16110a',
+                    color: 'var(--on-accent)',
                     borderRadius: 6,
                     padding: '1px 6px',
                   }}

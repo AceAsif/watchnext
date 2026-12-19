@@ -101,7 +101,7 @@
 .sd-btn.primary {
   background: var(--amber);
   border-color: var(--amber);
-  color: #0d1015;
+  color: var(--on-accent);
 }
 .sd-back {
   height: 44px;
@@ -433,7 +433,7 @@
   flex: none;
   object-fit: cover;
   border: 1px solid var(--line);
-  background: linear-gradient(165deg, #3a3f4d, #171d28);
+  background: var(--ph-grad);
 }
 
 /* The amber "mark next episode watched" circle. */
@@ -453,7 +453,7 @@
 }
 .sd-markbtn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 /* Just ticked (Up Next): the button fills in and the row says "✓ S09·E07 watched" for 1.5 s. */
-.sd-markbtn--done { background: var(--teal); border-color: var(--teal); color: #10141c; cursor: default; animation: sd-mark-pop 0.25s ease-out; }
+.sd-markbtn--done { background: var(--teal); border-color: var(--teal); color: var(--on-accent); cursor: default; animation: sd-mark-pop 0.25s ease-out; }
 .sd-controw--marked { background: rgba(86, 200, 181, 0.08); transition: background 0.2s; }
 .sd-marked-line { color: var(--teal); font-weight: 600; }
 @keyframes sd-mark-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
@@ -520,7 +520,7 @@
   gap: 10px;
   margin: 0 0 8px;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
-  background: #3a2a0c;
+  background: var(--ban-amber);
   border-bottom: 1px solid var(--amber);
   color: var(--amber);
   font-size: 13px;
@@ -879,7 +879,7 @@
   .sd-row:not(:disabled):hover,
   .sd-season-head:hover,
   .sd-foldrow:hover,
-  .sd-card > .sd-open:hover { background: rgba(255, 255, 255, 0.03); }
+  .sd-card > .sd-open:hover { background: var(--hover); }
   .sd-btn:not(:disabled):not(.primary):hover,
   .sd-ib:not(:disabled):hover,
   .sd-opt:hover,
@@ -971,7 +971,7 @@
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--line);
-  background: linear-gradient(165deg, #3a3f4d, #171d28);
+  background: var(--ph-grad);
 }
 .sd-tilebtn-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sd-tilebtn-ph { position: absolute; inset: 0; font-size: 13px; padding: 10px; }
@@ -981,8 +981,8 @@
   top: 6px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(13, 16, 21, 0.82);
-  color: var(--amber);
+  background: rgba(13, 16, 21, 0.82); /* on a poster: bright amber in both themes */
+  color: #f2a33c;
   font-size: 11px;
   font-weight: 700;
 }
@@ -1115,12 +1115,12 @@
 .sd-libhead h1 .n { font-family: var(--font-mono); font-size: 13px; font-weight: 400; color: var(--text-dim); }
 .sd-libhead-actions { display: flex; gap: 8px; }
 .sd-addbtn {
-  height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: var(--amber); color: #0d1015;
+  height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: var(--amber); color: var(--on-accent);
   font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; flex: none;
 }
 .sd-addbtn:focus-visible, .sd-toolsbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .sd-toolsbtn {
-  height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-raise); color: #c3cad5;
+  height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-raise); color: var(--sd-text-2);
   font: inherit; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; flex: none;
 }
 .sd-toolsbtn.running { border-color: var(--teal); }
@@ -1163,13 +1163,13 @@
 /* Status switch (and the Movies sort switch) */
 .sd-lstatus { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--bg-raise); border: 1px solid var(--line); box-sizing: border-box; }
 .sd-lstatus button {
-  flex: 1; min-width: 0; height: 44px; border: none; border-radius: 9px; background: transparent; color: #c3cad5;
+  flex: 1; min-width: 0; height: 44px; border: none; border-radius: 9px; background: transparent; color: var(--sd-text-2);
   font: inherit; font-size: 12.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 4px; white-space: nowrap; cursor: pointer;
 }
 .sd-lseg button { font-size: 13px; }
 .sd-lstatus button[aria-selected='true'], .sd-lstatus button[aria-checked='true'] { background: rgba(242, 163, 60, 0.12); color: var(--amber); font-weight: 600; }
 .sd-lstatus .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); font-weight: 400; }
-.sd-lstatus .n.z { color: #4a5362; }
+.sd-lstatus .n.z { color: var(--muted); }
 .sd-lstatus button[aria-selected='true'] .n { color: var(--amber); }
 .sd-lstatus button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 
@@ -1178,7 +1178,7 @@
 .sd-pop-wrap > .sd-chipbtn { width: 100%; }
 .sd-chipbtn {
   flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 12px; border-radius: 12px; box-sizing: border-box;
-  border: 1px solid var(--line); background: var(--bg-raise); color: #c3cad5; font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg-raise); color: var(--sd-text-2); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
 }
 .sd-chipbtn .ell { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sd-chipbtn.active { border-color: var(--amber); background: rgba(242, 163, 60, 0.12); color: var(--amber); }
@@ -1201,17 +1201,17 @@
 }
 .sd-popopt {
   width: 100%; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: none; border-radius: 9px; background: transparent;
-  color: #c3cad5; font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
+  color: var(--sd-text-2); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
 }
 .sd-popopt .chk { width: 16px; display: inline-flex; color: var(--amber); }
 .sd-popopt .lab { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sd-popopt .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
 .sd-popopt.on { color: var(--amber); }
-.sd-popopt:hover, .sd-popopt:focus-visible { background: rgba(255, 255, 255, 0.05); outline: none; }
+.sd-popopt:hover, .sd-popopt:focus-visible { background: var(--hover); outline: none; }
 
 /* Sheet option styles (phone) */
 .sd-sheetopt {
-  height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-raise); color: #c3cad5;
+  height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-raise); color: var(--sd-text-2);
   font: inherit; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; min-width: 0;
 }
 .sd-sheetopt.full { grid-column: 1 / -1; }
@@ -1235,7 +1235,7 @@
   background: var(--bg-raise); color: var(--text); font: inherit; text-align: left; cursor: pointer;
 }
 .sd-toolitem:disabled { opacity: 0.5; cursor: default; }
-.sd-toolitem .ico { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; flex: none; color: #c3cad5; }
+.sd-toolitem .ico { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; flex: none; color: var(--sd-text-2); }
 .sd-toolitem .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sd-toolitem .t { font-size: 15px; font-weight: 600; }
 .sd-toolitem .d { font-size: 13px; line-height: 1.35; color: var(--text-dim); }
@@ -1254,9 +1254,9 @@
 .sd-lempty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 36px 0 0; }
 .sd-lempty .ico { width: 64px; height: 64px; border-radius: 50%; background: var(--bg-raise); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--text-dim); }
 .sd-lempty h2 { margin: 20px 0 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; max-width: 340px; line-height: 1.15; overflow-wrap: anywhere; }
-.sd-lempty p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.45; color: #c3cad5; max-width: 320px; }
+.sd-lempty p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--sd-text-2); max-width: 320px; }
 .sd-lempty .chips { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
-.sd-lempty .chips span { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 14px; background: var(--bg-raise); border: 1px solid var(--line); font-size: 12.5px; color: #c3cad5; }
+.sd-lempty .chips span { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 14px; background: var(--bg-raise); border: 1px solid var(--line); font-size: 12.5px; color: var(--sd-text-2); }
 .sd-lempty .acts { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 18px; max-width: 100%; }
 .sd-lempty .sd-rbtn.primary { flex: none; height: 44px; padding: 0 18px; }
 
@@ -1271,8 +1271,9 @@
 .sd-ltile-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(13, 16, 21, 0.75); }
 .sd-ltile-prog i { display: block; height: 100%; background: var(--amber); }
 .sd-ltile-done { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--teal); color: #0d1015; display: flex; align-items: center; justify-content: center; }
-.sd-ltile-badge { position: absolute; top: 6px; left: 6px; display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 7px; border-radius: 11px; background: rgba(13, 16, 21, 0.82); color: var(--amber); font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
-.sd-ltile-times { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 11px; background: rgba(13, 16, 21, 0.82); color: var(--teal); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+/* Badges sit on a dark overlay on the poster: keep the bright dark-theme colours in both themes. */
+.sd-ltile-badge { position: absolute; top: 6px; left: 6px; display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 7px; border-radius: 11px; background: rgba(13, 16, 21, 0.82); color: #f2a33c; font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+.sd-ltile-times { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 11px; background: rgba(13, 16, 21, 0.82); color: #56c8b5; font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
 .sd-ltile-times.left { right: auto; left: 6px; }
 .sd-ltile-name { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sd-ltile-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: 2px; }
@@ -1284,7 +1285,7 @@
 /* The Add dialog (a full-height sheet on a phone) */
 .sd-sheet--add { height: calc(100vh - 44px); height: calc(100dvh - 44px); max-height: none; padding-bottom: 0; }
 .sd-sheet--add .sd-sheet-body { flex: 1; min-height: 0; margin-top: 4px; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
-.sd-xbtn { width: 44px; height: 44px; margin-right: -8px; border: none; background: transparent; color: #c3cad5; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.sd-xbtn { width: 44px; height: 44px; margin-right: -8px; border: none; background: transparent; color: var(--sd-text-2); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .sd-addsearch { position: sticky; top: 0; z-index: 2; background: var(--bg-card); padding: 4px 0 2px; }
 .sd-addfield { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 12px; background: var(--bg-raise); border: 1px solid var(--line); box-sizing: border-box; }
 .sd-addfield:focus-within { border-color: var(--amber); }
@@ -1312,13 +1313,13 @@
 .sd-res-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
 .sd-res-meta .sd-mono { font-size: 11px; color: var(--text-dim); }
 .sd-badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 10px; background: rgba(86, 200, 181, 0.12); color: var(--teal); font-size: 11px; font-weight: 600; }
-.sd-res-over { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: #c3cad5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sd-res-over { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--sd-text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sd-res-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
 .sd-rbtn {
-  flex: 1; min-width: 0; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-raise); color: #c3cad5; font: inherit;
+  flex: 1; min-width: 0; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-raise); color: var(--sd-text-2); font: inherit;
   font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 0 10px; cursor: pointer;
 }
-.sd-rbtn.primary { background: var(--amber); border-color: var(--amber); color: #0d1015; font-weight: 600; }
+.sd-rbtn.primary { background: var(--amber); border-color: var(--amber); color: var(--on-accent); font-weight: 600; }
 .sd-rbtn.ok { background: rgba(86, 200, 181, 0.12); border-color: var(--teal); color: var(--teal); font-weight: 600; }
 .sd-rbtn.wide { flex: 1.7; }
 .sd-rbtn:disabled { opacity: 0.5; cursor: default; }
@@ -1393,7 +1394,7 @@
 .sd-setpage .sd-title { padding-top: 6px; }
 .sd-set { display: flex; flex-direction: column; gap: 16px; margin-top: 12px; }
 .sd-setcard { padding: 16px; box-sizing: border-box; }
-.sd-setcard.danger { border-color: rgba(229, 105, 94, 0.4); background: #16151a; }
+.sd-setcard.danger { border-color: rgba(229, 105, 94, 0.4); background: var(--danger-bg); }
 .sd-sethead { display: flex; align-items: center; gap: 12px; }
 .sd-sethead .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--text-dim); flex: none; }
 .sd-setcard.on .sd-sethead .ico { color: var(--teal); }
@@ -1405,17 +1406,17 @@
 .sd-pill.teal { background: rgba(86, 200, 181, 0.12); color: var(--teal); }
 .sd-pill.amber { background: rgba(242, 163, 60, 0.12); color: var(--amber); }
 .sd-pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.sd-setp { margin: 12px 0 0; font-size: 14.5px; line-height: 1.55; color: #c3cad5; max-width: 560px; }
+.sd-setp { margin: 12px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--sd-text-2); max-width: 560px; }
 .sd-setacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .sd-setacts .sd-setbtn { flex: 1 1 auto; }
 
 .sd-setbtn {
-  height: 44px; padding: 0 16px; border-radius: 12px; background: var(--bg-card); color: var(--text); border: 1px solid #2c3441;
+  height: 44px; padding: 0 16px; border-radius: 12px; background: var(--bg-card); color: var(--text); border: 1px solid var(--line-2);
   font: inherit; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; cursor: pointer; flex: none;
 }
-.sd-setbtn.primary { background: var(--amber); color: #0d1015; border: none; font-weight: 600; }
+.sd-setbtn.primary { background: var(--amber); color: var(--on-accent); border: none; font-weight: 600; }
 .sd-setbtn.danger { background: rgba(229, 105, 94, 0.1); color: var(--red); border-color: rgba(229, 105, 94, 0.4); font-weight: 600; }
-.sd-setbtn.solid-danger { background: var(--red); color: #0d1015; border: none; font-weight: 600; }
+.sd-setbtn.solid-danger { background: var(--red); color: var(--on-accent); border: none; font-weight: 600; }
 .sd-setbtn:disabled { opacity: 0.5; cursor: default; }
 .sd-setbtn:not(:disabled):focus-visible, .sd-setlink:focus-visible, .sd-code .cp:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
@@ -1438,15 +1439,15 @@
 
 .sd-steps { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
 .sd-steps li { display: flex; gap: 12px; }
-.sd-steps .num { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #36404f; color: var(--text-dim); font-family: var(--font-mono); font-size: 12px; display: flex; align-items: center; justify-content: center; flex: none; margin-top: 1px; }
+.sd-steps .num { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-3); color: var(--text-dim); font-family: var(--font-mono); font-size: 12px; display: flex; align-items: center; justify-content: center; flex: none; margin-top: 1px; }
 .sd-steps .body { flex: 1; min-width: 0; }
 .sd-steps .st { font-size: 14.5px; font-weight: 600; line-height: 1.35; margin-bottom: 10px; }
 .sd-code { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .sd-code .bar { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 4px 0 14px; border-bottom: 1px solid var(--line); }
 .sd-code .cp { height: 44px; margin: -2px 0; padding: 0 12px; border: none; background: transparent; color: var(--amber); font: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.sd-code pre { margin: 0; padding: 12px 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; color: #c3cad5; white-space: pre-wrap; word-break: break-all; user-select: text; }
+.sd-code pre { margin: 0; padding: 12px 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; color: var(--sd-text-2); white-space: pre-wrap; word-break: break-all; user-select: text; }
 .sd-code .py { color: var(--teal); }
-.sd-setinfo { display: flex; gap: 10px; margin-top: 16px; padding: 10px 12px; border-radius: 12px; background: var(--bg-card); font-size: 13px; line-height: 1.5; color: #c3cad5; }
+.sd-setinfo { display: flex; gap: 10px; margin-top: 16px; padding: 10px 12px; border-radius: 12px; background: var(--bg-card); font-size: 13px; line-height: 1.5; color: var(--sd-text-2); }
 .sd-setinfo svg { margin-top: 2px; }
 
 .sd-orphs { list-style: none; margin: 12px 0 -4px; padding: 0; }
@@ -1464,13 +1465,13 @@
 .sd-danger-body h2 { font-size: 18px; }
 .sd-danger-body .sd-setp { margin-top: 6px; font-size: 14px; max-width: 520px; }
 .sd-danger-everywhere { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(229, 105, 94, 0.25); }
-.sd-wipefield { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; font-size: 14px; color: #c3cad5; }
+.sd-wipefield { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; font-size: 14px; color: var(--sd-text-2); }
 .sd-wipefield b { color: var(--red); letter-spacing: 0.06em; }
 .sd-wipefield input {
   height: 44px; padding: 0 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); box-sizing: border-box;
   color: var(--text); font: inherit; font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.sd-wipefield input::placeholder { color: #4a5362; }
+.sd-wipefield input::placeholder { color: var(--muted); }
 .sd-wipefield input:focus { outline: none; border-color: var(--red); }
 .sd-setbtn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -1483,7 +1484,7 @@
 
 .sd-confirm-show { display: flex; align-items: center; gap: 12px; margin-top: 4px; padding: 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
 .sd-effects { list-style: none; margin: 6px 0 0; padding: 0; }
-.sd-effects li { display: flex; gap: 10px; font-size: 14px; line-height: 1.45; color: #c3cad5; margin-top: 8px; }
+.sd-effects li { display: flex; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--sd-text-2); margin-top: 8px; }
 .sd-effects .ico { color: var(--red); margin-top: 2px; display: flex; }
 .sd-undo { margin: 12px 0 0; font-size: 13.5px; color: var(--text-dim); }
 .sd-confirm-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
@@ -1510,7 +1511,7 @@
 .sd-noted { display: flex; flex-direction: column; gap: 10px; }
 .sd-reacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .sd-react {
-  height: 48px; padding: 0 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-raise); color: #c3cad5;
+  height: 48px; padding: 0 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-raise); color: var(--sd-text-2);
   font: inherit; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; min-width: 0;
 }
 .sd-react .e { font-size: 18px; line-height: 1; }
@@ -1540,7 +1541,7 @@
 .sd-nchips { display: flex; flex-wrap: wrap; gap: 8px; }
 .sd-nchip {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 56px; height: 44px; padding: 0 12px; box-sizing: border-box;
-  border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raise); color: #c3cad5; font: inherit; font-size: 18px; cursor: pointer;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raise); color: var(--sd-text-2); font: inherit; font-size: 18px; cursor: pointer;
 }
 .sd-nchip.words { font-size: 13px; font-weight: 500; }
 .sd-nchip .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
@@ -1561,12 +1562,12 @@ button.sd-nitem:focus-visible { outline: 2px solid var(--amber); outline-offset:
 .sd-nitem .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .sd-nitem .name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sd-nitem .meta { font-size: 11px; color: var(--text-dim); }
-.sd-nitem .txt { font-size: 14px; line-height: 1.45; color: #c3cad5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sd-nitem .txt { font-size: 14px; line-height: 1.45; color: var(--sd-text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 .sd-nitem .emo { flex: none; font-size: 24px; line-height: 1; }
 @media (min-width: 900px) {
   .sd-notespage { max-width: 1000px; }
   .sd-nlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .sd-nitem:is(button):hover { border-color: #3a4352; }
+  .sd-nitem:is(button):hover { border-color: var(--sd-line-strong); }
 }
 
 /* "You finished <show>" card preview (FinishCardSheet) */
@@ -1576,7 +1577,7 @@ button.sd-nitem:focus-visible { outline: 2px solid var(--amber); outline-offset:
 @media (min-width: 900px) { .sd-fc-preview { max-width: 420px; margin: 0 auto; } }
 
 /* "When did you watch this?" / "Fix watch dates" sheets */
-.sd-datefield { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; font-size: 14px; color: #c3cad5; }
+.sd-datefield { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; font-size: 14px; color: var(--sd-text-2); }
 .sd-datefield input, .sd-datefield select {
   height: 44px; padding: 0 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); box-sizing: border-box;
   color: var(--text); font: inherit; font-size: 16px; color-scheme: dark; width: 100%;
@@ -1593,7 +1594,7 @@ button.sd-nitem:focus-visible { outline: 2px solid var(--amber); outline-offset:
 .sd-nudge .ico { margin-top: 2px; color: var(--amber); display: flex; flex: none; }
 .sd-nudge .txt { min-width: 0; flex: 1; }
 .sd-nudge h2 { margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
-.sd-nudge p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #c3cad5; }
+.sd-nudge p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--sd-text-2); }
 .sd-nudge .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .sd-nudge .acts .sd-btn { flex: 1 1 140px; }
 .sd-lastbk { margin: 10px 0 0; font-size: 12px; color: var(--text-dim); }
@@ -1620,7 +1621,7 @@ button.sd-nitem:focus-visible { outline: 2px solid var(--amber); outline-offset:
 .sd-tn-q { display: flex; flex-direction: column; gap: 10px; }
 .sd-tn-l { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); margin-top: 6px; }
 .sd-tn-count { margin: 16px 0 10px; font-size: 12px; color: var(--text-dim); }
-.sd-tn-empty { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: #c3cad5; }
+.sd-tn-empty { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--sd-text-2); }
 .sd-tn-list { margin-top: 0; }
 .sd-tn-card .body { gap: 3px; }
 .sd-tn-kind { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); }
@@ -1634,7 +1635,7 @@ button.sd-nitem:focus-visible { outline: 2px solid var(--amber); outline-offset:
 
 /* Yearly goals */
 .sd-goals { display: flex; flex-direction: column; gap: 18px; padding: 18px 18px 16px; }
-.sd-goals-empty { margin: 0; font-size: 14px; line-height: 1.5; color: #c3cad5; }
+.sd-goals-empty { margin: 0; font-size: 14px; line-height: 1.5; color: var(--sd-text-2); }
 .sd-goal { display: flex; flex-direction: column; gap: 8px; }
 .sd-goal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .sd-goal-name { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
@@ -1669,15 +1670,15 @@ button.sd-nitem:focus-visible { outline: 2px solid var(--amber); outline-offset:
 .sd-tn-more:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 6px; }
 .sd-tn-det { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 0 2px; }
 .sd-tn-tag { font-size: 13px; font-style: italic; color: var(--text-dim); }
-.sd-tn-over { font-size: 14px; line-height: 1.5; color: #c3cad5; overflow-wrap: anywhere; }
+.sd-tn-over { font-size: 14px; line-height: 1.5; color: var(--sd-text-2); overflow-wrap: anywhere; }
 .sd-tn-note { font-size: 12px; color: var(--amber); }
 
 /* Account switch prompt (components/AccountSwitchSheet.jsx) */
-.sd-switch-intro { margin: 0 0 14px; font-size: 14.5px; line-height: 1.55; color: #c3cad5; overflow-wrap: anywhere; }
+.sd-switch-intro { margin: 0 0 14px; font-size: 14.5px; line-height: 1.55; color: var(--sd-text-2); overflow-wrap: anywhere; }
 .sd-switch-opts { display: flex; flex-direction: column; gap: 8px; }
 .sd-switch-opt {
   display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; text-align: left;
-  padding: 12px 14px; border-radius: 12px; background: var(--bg-card); color: var(--text); border: 1px solid #2c3441;
+  padding: 12px 14px; border-radius: 12px; background: var(--bg-card); color: var(--text); border: 1px solid var(--line-2);
   font: inherit; cursor: pointer;
 }
 .sd-switch-opt b { font-size: 15px; font-weight: 600; }
@@ -1694,7 +1695,7 @@ button.sd-nitem:focus-visible { outline: 2px solid var(--amber); outline-offset:
 .sd-chip-acct:hover { background: var(--bg-card); border-color: var(--line); }
 .sd-chip-acct:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 @media (min-width: 720px) { .sd-chip-acct .em { display: inline; } }
-.sd-signout-opt { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: 13.5px; line-height: 1.45; color: #c3cad5; cursor: pointer; }
+.sd-signout-opt { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: 13.5px; line-height: 1.45; color: var(--sd-text-2); cursor: pointer; }
 .sd-signout-opt input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--amber); flex: none; }
 
 /* Small credit line at the bottom of Settings */
@@ -1715,7 +1716,7 @@ button.sd-nitem:focus-visible { outline: 2px solid var(--amber); outline-offset:
 .sd-dup-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; background: rgba(86, 200, 181, 0.12); color: var(--teal); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .sd-dup-chip.warn { background: rgba(242, 163, 60, 0.14); color: var(--amber); }
 ul.sd-dup-entries { list-style: none; margin: 6px 0 0; padding: 0; }
-.sd-orphs .sd-dup-entries li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 0; border-top: 0; font-family: var(--font-mono); font-size: 12px; color: #c3cad5; }
+.sd-orphs .sd-dup-entries li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 0; border-top: 0; font-family: var(--font-mono); font-size: 12px; color: var(--sd-text-2); }
 .sd-dup-entries .r { color: var(--amber); }
 .sd-dup-entries .n { color: var(--text-dim); }
 
@@ -1724,7 +1725,7 @@ ul.sd-dup-entries { list-style: none; margin: 6px 0 0; padding: 0; }
 .sd-setp code { font-size: 12.5px; padding: 1px 5px; border-radius: 6px; background: var(--bg-card); }
 .sd-lbbar { margin-top: 12px; height: 8px; border-radius: 99px; background: var(--bg-card); overflow: hidden; }
 .sd-lbbar span { display: block; height: 100%; background: var(--accent, #6c8cff); transition: width .2s; }
-.sd-lbun { margin-top: 12px; font-size: 13.5px; color: #c3cad5; }
+.sd-lbun { margin-top: 12px; font-size: 13.5px; color: var(--sd-text-2); }
 .sd-lbun summary { cursor: pointer; }
 .sd-lbun ul { margin: 8px 0 0; padding-left: 18px; max-height: 220px; overflow: auto; line-height: 1.6; }
 
@@ -1751,7 +1752,7 @@ ul.sd-dup-entries { list-style: none; margin: 6px 0 0; padding: 0; }
 .sd-coll-prow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 2px; background: none; border: 0; color: inherit; font: inherit; text-align: left; box-sizing: border-box; }
 button.sd-coll-prow { cursor: pointer; }
 .sd-coll-num { flex: none; width: 22px; height: 22px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; background: var(--line); color: var(--text-dim); }
-.is-watched .sd-coll-num { background: var(--teal); color: var(--bg, #111); }
+.is-watched .sd-coll-num { background: var(--teal); color: var(--on-accent); }
 .sd-coll-pt { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; font-size: 14px; }
 .sd-coll-pt .t { overflow-wrap: anywhere; }
 .sd-coll-pt .y { font-size: 12px; color: var(--text-dim); }
@@ -1810,7 +1811,7 @@ button.sd-coll-prow { cursor: pointer; }
 .wm-card { padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .wm-map { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 480; }
 .wm-loading { background: var(--bg); border-radius: 10px; }
-.wm-c { fill: #2a3240; stroke: var(--bg-raise); stroke-width: 0.6; }
+.wm-c { fill: var(--map-land); stroke: var(--bg-raise); stroke-width: 0.6; }
 .wm-c.wm-l1 { fill: #8c5c24; } .wm-c.wm-l2 { fill: #b4772c; } .wm-c.wm-l3 { fill: #d88f34; } .wm-c.wm-l4 { fill: #f2a33c; }
 .wm-c:not(.wm-l0) { cursor: pointer; }
 .wm-c:not(.wm-l0):hover { stroke: var(--text); stroke-width: 1; }
@@ -1905,7 +1906,7 @@ button.sd-coll-prow { cursor: pointer; }
 .sd-ep-title:hover { color: var(--amber); }
 .sd-ep-title:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 4px; }
 .sd-ep-about { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
-.sd-ep-about p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #c3cad5; }
+.sd-ep-about p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--sd-text-2); }
 .sd-ep-about .sd-mono { font-size: 11.5px; color: var(--text-dim); }
 /* Spoiler shield: an unwatched episode's title and summary stay hidden. */
 .sd-ep-shielded { color: var(--text-dim); }
@@ -2090,8 +2091,8 @@ button.sd-coll-prow { cursor: pointer; }
 .sd-help-list { padding: 0; overflow: hidden; }
 /* Help rows: clear lines between questions, and an open question + its answer read as one
    block (lighter background, amber bar on the left), so the next question doesn't look attached. */
-.sd-help-item + .sd-help-item { border-top: 1px solid #364051; }
-.sd-help-item.open { background: #1a2029; box-shadow: inset 3px 0 0 var(--amber); }
+.sd-help-item + .sd-help-item { border-top: 1px solid var(--line-3); }
+.sd-help-item.open { background: var(--help-open); box-shadow: inset 3px 0 0 var(--amber); }
 .sd-help-q { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 16px; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--text); cursor: pointer; overflow-wrap: anywhere; }
 .sd-help-q:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 10px; }
 .sd-help-q svg { flex-shrink: 0; }
@@ -2212,7 +2213,7 @@ button.sd-cmp-main:focus-visible { outline: 2px solid var(--amber); outline-offs
 .sd-minfo-acts { display: flex; flex-wrap: wrap; gap: 10px; flex-direction: row; }
 
 /* Credits footer (Settings and Help): TMDB's required notice + data sources */
-.sd-credits { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding: 16px 4px 4px; border-top: 1px solid #364051; font-size: 13px; line-height: 1.55; color: var(--text-dim); }
+.sd-credits { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding: 16px 4px 4px; border-top: 1px solid var(--line-3); font-size: 13px; line-height: 1.55; color: var(--text-dim); }
 .sd-credits h2.sd-lbl { margin: 0; }
 .sd-credits p { margin: 0; }
 .sd-credits b { color: var(--text); font-weight: 600; }
