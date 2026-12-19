@@ -39,6 +39,7 @@ export const HELP_SECTIONS = [
         a: [
           'On Up Next, tap the round button next to a show to mark its next episode. A message with “Undo” appears in case you tapped by mistake.',
           'On a show page, open a season and tap the round button next to any episode. “Mark season watched” marks the whole season.',
+          'Marking an episode of a show that is only on your Watchlist follows the show and takes it off the Watchlist, so it appears on Shows and Up Next.',
         ],
       },
       {
@@ -184,6 +185,7 @@ export const HELP_SECTIONS = [
         q: 'Can I read about a show or movie before I watch it?',
         a: [
           'Yes. In Search, tap a result’s poster or name to see its description, trailer, scores, where to watch and cast, then Follow it, add it to your Watchlist or mark it watched from there. Nothing is added just by looking.',
+          'The same works in “＋ Add” on the Shows and Movies tabs: tap a result to read about it before you add it.',
           'On the Watchlist, tap a movie for the same details, then “I watched it” when you have. Tap a show to open its page: the About card has the description, and the Trailer button and scores are there too.',
         ],
       },
@@ -253,7 +255,10 @@ export const HELP_SECTIONS = [
       {
         id: 'goals',
         q: 'Can I set a goal for the year?',
-        a: ['Yes. Open Stats → Overview and tap the Goals card. Set a target for episodes, movies or hours.'],
+        a: [
+          'Yes. Open Stats → Overview and tap the Goals card. Set a target for episodes, movies or hours.',
+          'A rewatch counts toward the year you rewatched it (with “+1” or Rewatch mode), not the year you first watched it.',
+        ],
       },
       {
         id: 'review',
