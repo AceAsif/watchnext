@@ -89,6 +89,17 @@ function forgetSynced() {
 // is where a wipe marker is checked.
 const META_KEY = 'watchnext-sync-v1';
 let pulledOnce = false;
+// The sign-in pull, wrapped: while it runs (or after it failed) nothing is uploaded, and flush()
+// tries it again at most every PULL_RETRY_MS. See flush().
+const PULL_RETRY_MS = 30000;
+let pulling = false;
+let pullFailedAt = 0;
+function pull(forUid) {
+  pulling = true;
+  return pullAndMerge(forUid)
+    .catch((err) => { pullFailedAt = Date.now(); console.error('Cloud pull failed:', err); })
+    .finally(() => { pulling = false; });
+}
 function syncMeta(forUid) {
   try { return readMeta(localStorage.getItem(META_KEY), forUid); } catch (e) { return {}; }
 }
@@ -242,8 +253,8 @@ function startSync(newUid) {
   reportSyncing(true); // the first download of this account's library has started
   // The pull checks for a wipe marker BEFORE merging. Only after it has finished
   // do we start listening for markers written later, so the two never race.
-  pullAndMerge(uid)
-    .catch((err) => console.error('Cloud pull failed:', err))
+  pullFailedAt = 0;
+  pull(uid)
     .then(() => {
       if (uid === newUid) reportSyncing(false); // downloaded (or failed): stop saying "syncing"
       if (uid !== newUid || unsubWipe) return;
@@ -450,6 +461,12 @@ async function pullAndMerge(forUid) {
 
 async function flush() {
   if (!uid || applyingRemote || wiping) return;
+  // Uploading before the sign-in pull has merged would write this device's copy over newer cloud
+  // ticks (handover section 12, limit 3). Changes stay queued; the pull marks every show to go up.
+  if (!pulledOnce) {
+    if (!pulling && Date.now() - pullFailedAt >= PULL_RETRY_MS) pull(uid);
+    return;
+  }
   const { showIds, movies, goals, hidden, lists, people, seen, deletedIds } = takeDirty();
   const hasDeletes = deletedIds && deletedIds.size > 0;
   if (showIds.size === 0 && !movies && !goals && !hidden && !lists && !people && !seen && !hasDeletes) return;
