@@ -45,7 +45,7 @@ import { mergeEpRatings } from './epRatings.js';
 import { mergeOldViews } from './oldViews.js';
 import { runWipe, wipeDecision, isValidWipe, readMeta, writeMeta } from './wipeLogic.js';
 import { mergeWatched } from './watchedMerge.js';
-import { createBaseTracker, mergeWatchedOnPull } from './liveShowMerge.js';
+import { createBaseTracker, mergeWatchedOnPull, sameValue } from './liveShowMerge.js';
 
 // --- sync engine state ---
 let uid = null;
@@ -384,6 +384,7 @@ async function pullAndMerge(forUid) {
     getDoc(peopleRef(forUid)),
   ]);
 
+  const cloudShows = new Map(); // id -> [cloud copy, its _wipeAt]: after the merge, only shows that differ go up
   update((s) => {
     showsSnap.forEach((d) => {
       // Skip shows the user deleted for good: don't merge them back in, and
@@ -395,6 +396,7 @@ async function pullAndMerge(forUid) {
         return;
       }
       clearTombstone(d.id);
+      cloudShows.set(d.id, [remote, wipeAt]);
       showBases.remember(d.id, showBases.snap(remote)); // what the cloud holds now: the baseline for the live listener
       const local = s.shows[d.id];
       if (!local) {
@@ -440,8 +442,13 @@ async function pullAndMerge(forUid) {
 
   syncedKeys = {};
   saveSynced(true); // what the cloud holds now, kept for the next app start
-  // Push the merged result back up once, so both sides converge.
-  Object.keys(getState().shows).forEach(markShowDirty);
+  // Push the merged result back up once, so both sides converge: only shows the cloud lacks, holds
+  // differently, or holds without this device's wipe stamp (it used to be all ~260 at every start).
+  const seenWipeAt = syncMeta(forUid).seenWipeAt;
+  Object.entries(getState().shows).forEach(([id, show]) => {
+    const c = cloudShows.get(id);
+    if (!c || !sameValue(show, c[0]) || (seenWipeAt && c[1] !== seenWipeAt)) markShowDirty(id);
+  });
   markMoviesDirty();
   pulledOnce = true;
   touchSync(forUid);
