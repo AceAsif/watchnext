@@ -18,6 +18,7 @@ import { recordShown, relinkShown, mergeLog, sameLog } from '../components/hitLo
 import { cleanTombs, lostKeys, addTombs, liftPresent } from './movieTombsLogic.js';
 import * as Activity from '../components/activityLogic.js';
 import { applyToShow as applyFirstDates } from '../components/firstDatesLogic.js';
+import { notifyError } from '../components/appDialogs.js';
 
 // Simple localStorage-backed store with a subscribe API.
 // Single-user app, so no backend needed: everything lives in the browser.
@@ -48,11 +49,15 @@ function load() {
   return empty();
 }
 
+export const SAVE_FAILED_TEXT = 'WatchNext could not save on this device (its storage may be full). Your latest changes may be lost when you close the app. Sign in to sync them, or use Settings → Download backup.';
+let saveWarned = false; // one warning, until a save works again
 function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
+    saveWarned = false;
   } catch (e) {
     console.error('Failed to save state (storage full?)', e);
+    if (!saveWarned) { saveWarned = true; notifyError(SAVE_FAILED_TEXT, { ms: 20000 }); }
   }
 }
 
