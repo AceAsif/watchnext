@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { notify, notifyError, dismissNotice, askConfirm, answerConfirm, getDialogs, subscribeDialogs, resetDialogs, reason, MAX_NOTICES, ERROR_MS, NOTICE_MS } from '../../src/components/appDialogs.js';
 
 let n = 0; const t = async (name, fn) => { resetDialogs(); await fn(); n++; console.log('ok  -', name); };
@@ -56,7 +57,7 @@ await t('plain reasons from errors', () => {
 await t('no alert() or confirm() is left in the app', async () => {
   const fs = await import('node:fs'); const path = await import('node:path');
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-  const files = walk(new URL('../../src', import.meta.url).pathname).filter((f) => /\.(js|jsx)$/.test(f));
+  const files = walk(fileURLToPath(new URL('../../src', import.meta.url))).filter((f) => /\.(js|jsx)$/.test(f));
   const bad = files.filter((f) => /(^|[^\w.])(window\.)?(alert|confirm)\(/m.test(fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '')));
   assert.deepEqual(bad, []);
 });

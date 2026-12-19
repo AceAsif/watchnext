@@ -8,9 +8,9 @@ They are **not** part of the deploy: GitHub Actions only runs `npm run build`.
 
 | Folder | What it is |
 |---|---|
-| `tests/unit/*.test.mjs` | 31 plain-Node unit suites (~593 tests). They import `src/...` directly. |
+| `tests/unit/*.test.mjs` | 83 plain-Node unit suites (~1,146 tests, Dec 2026). They import `src/...` directly. |
 | `tests/paths.mjs`, `tests/run-unit.mjs` | shared path helpers; runs every unit suite |
-| `shot/browser/*.mjs`, `fakecloud.js`, `fonts.css`, `launch.mjs` | 18 runnable headless-Chrome suites (puppeteer) + helpers |
+| `shot/browser/*.mjs`, `fakecloud.js`, `fonts.css`, `launch.mjs` | 61 runnable headless-Chrome suites (puppeteer) + helpers |
 | `shot/build-test-dists.mjs`, `shot/run-browser.mjs`, `shot/package.json` | builds the app for the tests, runs the browser suites, browser-test dependency |
 | `.harness-work/` | scratch output (test builds, screenshots). Git-ignored; safe to delete. |
 | `docs/` | handover + sample screenshots |
@@ -18,7 +18,7 @@ They are **not** part of the deploy: GitHub Actions only runs `npm run build`.
 ## Run the unit tests (nothing extra to install)
 ```
 npm install              # once, in the repo root
-npm run test:unit        # all 31 suites
+npm run test:unit        # all 83 suites
 node tests/run-unit.mjs goals wipe      # only suites whose name contains these words
 node tests/unit/goals.test.mjs          # one suite directly
 ```
@@ -34,6 +34,7 @@ node shot/browser/goals.mjs        # one suite directly (build first)
 ```
 - **Browser used:** `launch.mjs` uses `CHROME_PATH` if set, otherwise Chrome or Edge in its normal install location.
   If it can't find one, set it, e.g. PowerShell: `$env:CHROME_PATH="C:\Program Files\Google\Chrome\Application\chrome.exe"`.
+- **CORS:** `launch.mjs` starts a normal Chrome/Edge with `--disable-web-security`, because some suites mock TMDB/OMDb replies without an `Access-Control-Allow-Origin` header and a normal Chrome blocks them (20 suites failed on Windows without it, Dec 2026). Test browser only; the app is not affected.
 - **No `.env` needed.** The build script passes placeholder Firebase values as environment variables, so it never
   touches or needs your real `.env`. Re-run `test:browser:build` after changing anything in `src/`.
 - The suites pin the date to 2026-10-01T22:00Z and the timezone to Australia/Hobart, stub Google Fonts, mock TMDB
