@@ -1135,8 +1135,8 @@
 
 /* ---- the filter bar: three rows on a phone */
 .sd-lbar { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.sd-lbar-chips { display: flex; gap: 8px; }
-.sd-lbar-chips > .sd-pop-wrap { flex: 1; min-width: 0; }
+.sd-lbar-chips { display: flex; flex-wrap: wrap; gap: 8px; } /* phone: wraps to a 2nd row when a Genre chip is there */
+.sd-lbar-chips > .sd-pop-wrap { flex: 1 1 120px; min-width: 0; }
 /* Shows: the filter box and the Status menu share the first row (Status was a row of tabs that
    ran out of room once "Dropped" appeared) */
 .sd-lbar-top { display: flex; gap: 8px; align-items: stretch; }
@@ -1340,7 +1340,7 @@
   .sd-lbar-top > .sd-lfilter { width: 260px; flex: none; }
   .sd-lbar-top > .sd-pop-wrap { width: 170px; }
   .sd-lbar > .sd-lstatus { flex: none; width: 380px; }
-  .sd-lbar-chips { gap: 8px; align-items: center; }
+  .sd-lbar-chips { gap: 8px; align-items: center; flex-wrap: nowrap; }
   .sd-lbar-chips > .sd-pop-wrap { flex: none; width: 150px; }
   .sd-lbar-sort { gap: 8px; margin-left: 4px; }
   .sd-lbar-sort .sd-lstatus { flex: none; width: 300px; }
@@ -2217,3 +2217,6 @@ button.sd-cmp-main:focus-visible { outline: 2px solid var(--amber); outline-offs
 .sd-credits p { margin: 0; }
 .sd-credits b { color: var(--text); font-weight: 600; }
 .sd-credits a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Movies → Genre: "N movies have no genres saved yet" + Look up */
+.sd-genre-missing { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: -4px 0 12px; font-size: 13px; color: var(--text-dim); }

@@ -564,14 +564,15 @@ export function setMovieReleased(tmdbId, released) {
   if (changed) markMoviesDirty();
 }
 
-// Genres for a PLANNED movie that was queued before genres were stored, so "What should I
-// watch tonight?" can match it to a mood. Only planned entries with that TMDB id change.
+// Genres for a movie saved before genres were stored (old entries, TV Time / Letterboxd imports),
+// so "What should I watch tonight?" can match it to a mood and the Movies Genre filter can find it.
+// Every entry with that TMDB id that has no genres yet gets them; saved genres are never replaced.
 export function setMovieGenres(tmdbId, genres) {
   if (tmdbId == null || !Array.isArray(genres)) return;
   let changed = false;
   update((s) => {
     s.movies = (s.movies || []).map((m) => {
-      if (!m || m.tmdbId !== tmdbId || movieStatus(m) !== 'planned') return m;
+      if (!m || m.tmdbId !== tmdbId || Array.isArray(m.genres)) return m;
       changed = true;
       return { ...m, genres: genres.filter((g) => typeof g === 'string') };
     });

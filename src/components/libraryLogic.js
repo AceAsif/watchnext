@@ -20,7 +20,20 @@ export const SHOW_SORTS = [
   { id: 'Rating', label: 'Rating' },
 ];
 
-export const DEFAULT_SHOW_FILTERS = { status: 'All', platform: 'All', query: '' };
+export const DEFAULT_SHOW_FILTERS = { status: 'All', platform: 'All', genre: 'All', query: '' };
+
+// Genres are the names TMDB gave the title, saved on it (shows: at sync; movies: when added).
+// A title with no genres saved simply doesn't match a genre filter.
+export const hasGenre = (genres, g) => g === 'All' || (Array.isArray(genres) && genres.includes(g));
+// A grouped movie's genres: the first of its viewings that has them saved (null = not known yet).
+export const groupGenres = (g) => ((g && g.viewings) || []).map((v) => v && v.genres).find(Array.isArray) || null;
+// Options for the Genre picker: "All" first, then every genre in `items` with its count, most first.
+export function genreOptions(items, genresOf) {
+  const byName = new Map();
+  for (const it of items) for (const g of new Set(genresOf(it) || [])) if (typeof g === 'string' && g) byName.set(g, (byName.get(g) || 0) + 1);
+  const list = [...byName].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([g, n]) => ({ id: g, label: g, count: n }));
+  return [{ id: 'All', label: 'All genres', count: items.length }, ...list];
+}
 
 // Exactly one of 'Watching' | 'Finished' | 'Not started' | 'Dropped' per show,
 // so the counts always add up. A dropped show is only ever 'Dropped' (its
@@ -39,10 +52,12 @@ export function filterShows(entries, f, h) {
   const q = ((f && f.query) || '').trim().toLowerCase();
   const status = (f && f.status) || 'All';
   const platform = (f && f.platform) || 'All';
+  const genre = (f && f.genre) || 'All';
   return entries.filter(([, s]) => {
     if (!s.followed) return false;
     if (status !== 'All' && showStatus(s, h) !== status) return false;
     if (platform !== 'All' && s.platform !== platform) return false;
+    if (!hasGenre(s.genres, genre)) return false;
     if (q && !(s.name || '').toLowerCase().includes(q)) return false;
     return true;
   });
@@ -111,7 +126,7 @@ export function platformsInUse(entries, allPlatforms) {
 }
 
 export const isFiltered = (f) =>
-  !!f && ((f.status && f.status !== 'All') || (f.platform && f.platform !== 'All') || !!(f.query || '').trim());
+  !!f && ((f.status && f.status !== 'All') || (f.platform && f.platform !== 'All') || (f.genre && f.genre !== 'All') || !!(f.query || '').trim());
 
 // What to show when the grid is empty:
 //   'library' – nothing followed at all (a brand-new library)
@@ -120,7 +135,7 @@ export const isFiltered = (f) =>
 export function emptyKind(followedCount, f) {
   if (followedCount === 0) return 'library';
   const q = ((f && f.query) || '').trim();
-  const onlyName = q && (!f.status || f.status === 'All') && (!f.platform || f.platform === 'All');
+  const onlyName = q && (!f.status || f.status === 'All') && (!f.platform || f.platform === 'All') && (!f.genre || f.genre === 'All');
   return onlyName ? 'name' : 'filters';
 }
 
@@ -130,6 +145,7 @@ export function describeFilters(f, platformLabel = (x) => x) {
   const out = [];
   if (f.platform && f.platform !== 'All') out.push(`Platform: ${platformLabel(f.platform)}`);
   if (f.status && f.status !== 'All') out.push(`Status: ${f.status}`);
+  if (f.genre && f.genre !== 'All') out.push(`Genre: ${f.genre}`);
   if ((f.query || '').trim()) out.push(`Name: “${f.query.trim()}”`);
   return out;
 }
@@ -161,9 +177,13 @@ export const MOVIE_SORTS = [
 ];
 
 // `movies` is the watched list, already newest-watch-first (the page builds it).
-export function shownMovies(movies, query, sortBy) {
+// genre / year: 'All' (default) or a genre name / a year like '2019'. Year is the film's release year.
+export function shownMovies(movies, query, sortBy, genre = 'All', year = 'All') {
   const q = (query || '').trim().toLowerCase();
-  const list = q ? movies.filter((m) => (m.name || '').toLowerCase().includes(q)) : movies.slice();
+  const list = movies.filter((m) =>
+    (!q || (m.name || '').toLowerCase().includes(q)) &&
+    (genre === 'All' || hasGenre(m.viewings ? groupGenres(m) : m.genres, genre)) &&
+    (year === 'All' || String(m.year || '') === year));
   if (sortBy === 'title') list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
   else if (sortBy === 'rating')
     list.sort(
@@ -171,6 +191,13 @@ export function shownMovies(movies, query, sortBy) {
     );
   return list;
 }
+// Options for the Year picker: "All" then each release year present, newest first, with counts.
+export function yearOptions(movies) {
+  const byYear = new Map();
+  for (const m of movies) { const y = String(m.year || ''); if (/^\d{4}$/.test(y)) byYear.set(y, (byYear.get(y) || 0) + 1); }
+  return [{ id: 'All', label: 'All years', count: movies.length }, ...[...byYear].sort((a, b) => b[0].localeCompare(a[0])).map(([y, n]) => ({ id: y, label: y, count: n }))];
+}
+
 export function movieSortSummary(sortBy) {
   if (sortBy === 'title') return 'title, A→Z';
   if (sortBy === 'rating') return 'highest rated first';

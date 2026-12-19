@@ -14,9 +14,12 @@ t('details without genres store an empty list (so "no genres listed" is distingu
 t('logging a movie as watched also stores genres', () => {
   D.addMovieWatched({ id: 9, title: 'Seen it', runtime: 80, genres: [{ name: 'Horror' }] }); assert.deepEqual(D.getState().movies.find((x) => x.tmdbId === 9).genres, ['Horror']);
 });
-t('setMovieGenres backfills ONLY the planned entry with that TMDB id (not the watched copy, not other films)', () => {
+t('setMovieGenres backfills every entry of that TMDB id with no genres (planned and watched), not other films', () => {
   D.takeDirty(); D.setMovieGenres(5, ['Comedy', 'Family']); const m = D.getState().movies;
-  assert.deepEqual(m[0].genres, ['Comedy', 'Family']); assert.ok(!('genres' in m[1]), 'the watched copy is untouched'); assert.ok(!('genres' in m[2])); assert.equal(m[0].runtimeMin, 90); assert.equal(D.takeDirty().movies, true);
+  assert.deepEqual(m[0].genres, ['Comedy', 'Family']); assert.deepEqual(m[1].genres, ['Comedy', 'Family'], 'the watched copy too (Movies → Genre filter)'); assert.ok(!('genres' in m[2])); assert.equal(m[0].runtimeMin, 90); assert.equal(m[1].watchedAt, '2026-01-01T00:00:00.000Z'); assert.equal(D.takeDirty().movies, true);
+});
+t('setMovieGenres never replaces genres already saved, and does not mark movies dirty then', () => {
+  D.takeDirty(); D.setMovieGenres(5, ['Horror']); assert.deepEqual(D.getState().movies[0].genres, ['Comedy', 'Family']); assert.equal(D.takeDirty().movies, false);
 });
 t('setMovieGenres ignores junk: unknown id, null id, non-array, non-string names; and does not mark movies dirty when nothing changed', () => {
   D.takeDirty(); D.setMovieGenres(999, ['X']); D.setMovieGenres(null, ['X']); D.setMovieGenres(6, 'Comedy'); D.setMovieGenres(6, null); assert.equal(D.takeDirty().movies, false); assert.ok(!('genres' in D.getState().movies[2]));
