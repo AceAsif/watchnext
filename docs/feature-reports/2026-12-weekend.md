@@ -13,7 +13,9 @@ Assalamualaikum Boss. This is the summary of the weekend work. **Nothing is merg
 | [#7](https://github.com/AceAsif/watchnext/pull/7) | `feature/storage-full-warning` | Red message, once, if the library cannot be saved (storage full) | Very low | Yes |
 | [#5](https://github.com/AceAsif/watchnext/pull/5) | `feature/sync-wait-for-pull` | **Tick-twice bug, limit 3:** no upload before the first download at app start; a failed download is retried every 30 s | Low–medium (sync) | Yes |
 | [#6](https://github.com/AceAsif/watchnext/pull/6) | `feature/sync-upload-changed` | **Limit 4:** at app start upload only shows that changed (0 instead of ~260 writes) | Medium-low (sync) | Yes |
-| this PR | `docs/weekend-report` | This report | None | No |
+| [#12](https://github.com/AceAsif/watchnext/pull/12) | `feature/light-theme` | **Light mode:** Settings → Appearance (Dark / Light / Match my device), per device, all pages and sheets, contrast checked | Low | Yes |
+| [#13](https://github.com/AceAsif/watchnext/pull/13) | `feature/genre-filter` | **Genre filter** on Shows and Movies, **Year** on Movies; missing movie genres looked up only on tap (20 at a time) | Low | Yes |
+| [#11](https://github.com/AceAsif/watchnext/pull/11) | `docs/weekend-report` | This report | None | No |
 
 Each PR description has: what it does, files changed, what I tested, risks, and a numbered test guide for phone and computer.
 
@@ -24,28 +26,30 @@ Merge from the top of the table down. Each merge to `main` redeploys the site, s
 1. **#4** first. The other PRs' browser tests need it on Windows.
 2. **#9**, then **#8**, then **#10**, then **#7**. Small and safe.
 3. **#5**, then use the app on phone and computer for a day if you can (test guide in the PR).
-4. **#6** last. It touches the same function as #5 (different lines).
-5. This report PR any time.
+4. **#6**. It touches the same function as #5 (different lines).
+5. **#12** (light mode), then **#13** (genre filter). These are the two features you asked for on 19 Dec. Each is independent of the sync PRs.
+6. This report PR (#11) any time.
 
 ## Conflicts between the PRs
 
-**None.** I merged all 7 branches together on my computer (a local branch, never pushed) in the order above: no conflicts at all.
+**None.** I merged all 9 code branches together on my computer (a local branch, never pushed) in the order above: no conflicts at all.
 
 On the combined code:
-- Unit tests: **86/86 suites, 1,158 tests**, all pass.
-- Browser tests: **61/61 suites, 1,300 checks**, all pass.
+- Unit tests: **88/88 suites, 1,172 tests**, all pass.
+- Browser tests: **63/63 suites, 1,322 checks**, all pass.
 - `npm run build` passes.
 
 Notes:
 - #5 and #6 both change `src/store/cloudEngine.js`, in different places. Git merges them by itself.
+- #12 and #13 both change `ui.css` and `helpContent.js`; #8 also changes `helpContent.js`; #9 and #13 both change `shot/browser/library.mjs`. All in different places: no conflicts.
 - Until #4 is merged, the `app_dialogs` unit test fails on Windows on every other branch (it also fails on `main`). That is expected.
 
 ## Test counts
 
 | | Before (main, this computer) | After (all PRs together) |
 |---|---|---|
-| Unit suites | 82/83 (1,137 tests) | 86/86 (1,158 tests) |
-| Browser suites | 41/61 | 61/61 (1,300 checks) |
+| Unit suites | 82/83 (1,137 tests) | 88/88 (1,172 tests) |
+| Browser suites | 41/61 | 63/63 (1,322 checks) |
 
 ## What I found that you should know
 
@@ -57,6 +61,12 @@ Notes:
 4. **The Stats page redesign is already done** (PR #1, merged 1 Oct). I checked all 6 Stats tabs on a local dev server at phone and computer width: no errors, no sideways scrolling. #10 is only a small desktop layout tidy-up.
 5. The handover to-do list is out of date: home-screen shortcuts and keyboard shortcuts are already built and live.
 6. There is an empty, untracked folder named `{tools,src` in your repo folder (an old `mkdir` that went wrong). It is not in git and does nothing; you can delete it.
+
+## The two features you asked for (19 Dec)
+
+**Light mode (#12).** Settings → Appearance. Light text passes the WCAG AA contrast level on every page I scanned (0 failures at phone and computer width). Amber buttons get a white label in light mode, because no amber colour passes with a dark label. Dark mode is unchanged: I compared screenshots of `main` and the branch pixel by pixel.
+
+**Genre filter (#13).** Uses the genres already saved. Shows get theirs with the normal sync, so no new calls are made. Movies saved long ago or imported may have none; a "Look up 20" link fetches those only when you tap it, 3 at a time. Year filter on Movies only: shows have no year saved.
 
 ## Decisions only you can make (not done)
 
