@@ -487,9 +487,10 @@ export default function Stats({ onOpenNotes, onOpenCompare, startTab = 'Overview
             </Note>
           )}
         </Section>
+        {/* In the left column on desktop, under All time, so it isn't empty beside the long review cards; same order on the phone. */}
+        <GoalsCard year={goalYear} goals={state.goals} actualsOf={actualsOf} today={todayIso} streak={{ current: base.currentStreak, longest: base.longestStreak }} />
       </div>
       <div className="sd-stack">
-        <GoalsCard year={goalYear} goals={state.goals} actualsOf={actualsOf} today={todayIso} streak={{ current: base.currentStreak, longest: base.longestStreak }} />
         {review && <YearInReview data={review} years={base.years} onYear={setReviewYear} />}
         <MonthInReview shows={state.shows} movies={state.movies} />
         <MonthVsLastYear shows={state.shows} movies={state.movies} />
