@@ -14,6 +14,7 @@ import { wipeDoneText, wipeFailText } from '../store/wipeLogic.js';
 import { signInProblem } from '../store/signInLogic.js';
 import { useServicesPrefs, toggleMyService, setServicesPrefs } from '../store/servicesPrefs.js';
 import { useSpoilerShield, setSpoilerShield } from '../components/spoilerShield.js';
+import { useTheme, setTheme } from '../components/theme.js';
 import {
   loadMeta, saveMeta, libraryCount, withSince, nudgeStatus, nudgeCopy, afterBackup, afterSnooze, lastBackupLine,
 } from '../components/backupNudgeLogic.js';
@@ -51,6 +52,7 @@ import {
   BackupNudge,
   ServicesCard,
   SpoilerCard,
+  AppearanceCard,
   RegionCard,
   CsvCard,
   WipeDialog,
@@ -71,6 +73,7 @@ const IMPORT_COMMAND = 'python tools/convert_tvtime.py gdpr-data.zip -o tvtime_i
 export default function Settings({ onOpenHelp = () => {} }) {
   const state = useStore();
   const shield = useSpoilerShield();
+  const theme = useTheme();
   const savedKey = state.settings.tmdbKey || '';
   const [key, setKey] = useState(savedKey);
   const [msg, setMsg] = useState(null); // { text, kind: 'ok' | 'err' }
@@ -326,6 +329,7 @@ export default function Settings({ onOpenHelp = () => {} }) {
         <RegionCard region={svc.region} onChange={(r) => setServicesPrefs({ region: r })} />
         <ServicesCard mine={svc.mine} onToggle={toggleMyService} region={svc.region} />
         <SpoilerCard on={shield} onChange={setSpoilerShield} />
+        <AppearanceCard theme={theme} onChange={setTheme} />
         <ImportCard
           command={IMPORT_COMMAND}
           copied={copied}

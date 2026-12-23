@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { THEMES } from './theme.js';
 import { Sheet } from './ui.jsx';
 import { img } from '../api/tmdb.js';
 import { posterTint, initialOf } from './libraryLogic.js';
@@ -34,6 +35,7 @@ const I = {
   download: <Svg><path d="M12 4v12M7 11l5 5 5-5M4 20h16" /></Svg>,
   trash: <Svg><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6" /></Svg>,
   x: <Svg size={16}><path d="M6 6l12 12M18 6L6 18" /></Svg>,
+  sun: <Svg><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></Svg>,
   eye: <Svg><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><path d="M4 20L20 4" /></Svg>,
   warn: <Svg size={16}><path d="M12 3l10 18H2zM12 10v5M12 18h.01" /></Svg>,
   help: <Svg><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01" /></Svg>,
@@ -502,6 +504,22 @@ export function RegionCard({ region, onChange }) {
         </select>
       </label>
       <div className="sd-setnote">{I.lock}Kept on this device only. Titles are re-checked for the new region as you open them.</div>
+    </SetCard>
+  );
+}
+
+// Appearance: Dark / Light / Match my device (kept on this device; see theme.js).
+export function AppearanceCard({ theme, onChange }) {
+  return (
+    <SetCard icon={I.sun} label="Look" title="Appearance" id="appearance">
+      <p className="sd-setp">Dark, Light, or Match my device (follows your phone or computer when it switches).</p>
+      <label className="sd-selectwrap">
+        <span className="sd-vh">Appearance</span>
+        <select className="sd-select" value={theme} onChange={(e) => onChange(e.target.value)} data-testid="theme-select">
+          {THEMES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+        </select>
+      </label>
+      <div className="sd-setnote">{I.lock}Kept on this device only.</div>
     </SetCard>
   );
 }

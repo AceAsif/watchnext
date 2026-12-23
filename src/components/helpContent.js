@@ -240,6 +240,14 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'light',
+        q: 'Is there a light mode?',
+        a: [
+          'Yes. Settings → Appearance: choose “Dark”, “Light” or “Match my device” (it follows your phone or computer when it switches between light and dark).',
+          'It is kept on this device only, so choose it on each phone or computer you use.',
+        ],
+      },
+      {
         id: 'spoilers',
         q: 'How do I avoid spoilers?',
         a: [

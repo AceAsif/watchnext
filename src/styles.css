@@ -9,10 +9,52 @@
   --amber-soft: rgba(242, 163, 60, 0.14);
   --teal: #56c8b5;
   --red: #e5695e;
+  --on-accent: #0d1015;              /* label on an amber / teal / red fill */
+  --nav-bg: rgba(13, 16, 21, 0.92);  /* bottom tab bar */
+  --hover: rgba(255, 255, 255, 0.04);
+  --muted: #4a5362;                  /* zero counts, placeholders */
+  --line-2: #2c3441;                 /* button and field borders */
+  --line-3: #364051;                 /* Help & Credits dividers */
+  --ph-grad: linear-gradient(165deg, #3a3f4d, #171d28); /* poster placeholder */
+  --danger-bg: #16151a;
+  --help-open: #1a2029;
+  --map-land: #2a3240;
+  --ban-amber: #3a2a0c;              /* amber banner background */
+  color-scheme: dark;
   --radius: 14px;
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/* Settings → Appearance → Light (or Match my device on a light device): theme.js / index.html set it.
+   Contrast checked: text 16:1, dim text 5.9:1, amber 4.7:1 on the page and 5.1:1 under a white label. */
+:root[data-theme="light"] {
+  --bg: #f4f6f9;
+  --bg-raise: #ffffff;
+  --bg-card: #ffffff;
+  --line: #dde2ea;
+  --text: #141922;
+  --text-dim: #556070;
+  --amber: #a65b06;
+  --amber-soft: rgba(166, 91, 6, 0.12);
+  --teal: #0f7f6f;
+  --red: #c0392b;
+  --on-accent: #ffffff;
+  --nav-bg: rgba(255, 255, 255, 0.94);
+  --hover: rgba(13, 16, 21, 0.04);
+  --muted: #8a93a1;
+  --line-2: #c4ccd7;
+  --line-3: #d3d9e2;
+  --ph-grad: linear-gradient(165deg, #e3e7ee, #cfd6e0);
+  --danger-bg: #fdf3f2;
+  --help-open: #f1f4f8;
+  --map-land: #d5dbe4;
+  --ban-amber: #fbecd6;
+  --sd-text-2: #3a4452;
+  --sd-line-soft: #e8ecf1;
+  --sd-line-strong: #c4ccd7;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -69,7 +111,7 @@ html, body {
   justify-content: center;
   gap: 4px;
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-  background: rgba(13, 16, 21, 0.92);
+  background: var(--nav-bg);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
   z-index: 20;
@@ -120,7 +162,7 @@ h2.section {
   cursor: pointer;
 }
 .btn:hover { border-color: var(--amber); }
-.btn.primary { background: var(--amber); border-color: var(--amber); color: #16110a; }
+.btn.primary { background: var(--amber); border-color: var(--amber); color: var(--on-accent); }
 .btn.danger { color: var(--red); }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
@@ -441,7 +483,7 @@ h3.subsection {
   align-items: center;
   justify-content: center;
 }
-.check.on { background: var(--amber); border-color: var(--amber); color: #16110a; }
+.check.on { background: var(--amber); border-color: var(--amber); color: var(--on-accent); }
 .check:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 /* ------------------------------------------------ stats */

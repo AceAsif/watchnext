@@ -314,7 +314,7 @@ export function SortDirButton({ dir, onToggle }) {
       aria-label={`${dir === 'asc' ? 'Default order' : 'Reversed order'} — tap to reverse`}
       title="Reverse sort order"
       onClick={onToggle}
-      style={{ color: '#c3cad5' }}
+      style={{ color: 'var(--sd-text-2)' }}
     >
       <ArrowIcon down={dir === 'desc'} />
     </button>
@@ -377,7 +377,7 @@ export function ToolsMenu({ tools, running }) {
         aria-label="Library tools"
         onClick={() => setOpen(!open)}
       >
-        <WrenchIcon style={{ color: '#c3cad5' }} />
+        <WrenchIcon style={{ color: 'var(--sd-text-2)' }} />
         Tools
         <Chevron dir="down" size={16} />
       </button>
