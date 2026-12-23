@@ -131,7 +131,7 @@ const DRV = {
   names: newNames,
   // Desktop toolbar, in order: Status · Platform · Sort · On my services. A button shows the
   // current choice ("Watching", "Netflix"), so they are found by position.
-  async chip(p, name) { const i = { Status: 0, Platform: 1, Sort: 2 }[name]; await p.evaluate((x) => document.querySelectorAll('.sd-lbar .sd-chipbtn, .sd-chipbtn')[x].click(), i); await wait(200); },
+  async chip(p, name) { const i = { Status: 0, Platform: 1, Genre: 2, Sort: 3 }[name]; await p.evaluate((x) => document.querySelectorAll('.sd-lbar .sd-chipbtn, .sd-chipbtn')[x].click(), i); await wait(200); },
   async status(p, s) { if (await p.evaluate(() => !!document.querySelector('.sd-lstatus [role=tab]'))) { await clickText(p, '.sd-lstatus [role=tab]', s); } else { await DRV.chip(p, 'Status'); await clickText(p, '.sd-popopt', s); } await wait(150); },
   async platform(p, label) { await DRV.chip(p, 'Platform'); await clickText(p, '.sd-popopt', label); await wait(150); },
   async sort(p, label) { await DRV.chip(p, 'Sort'); await clickText(p, '.sd-popopt', label); await wait(150); },
@@ -213,10 +213,10 @@ const head = await p.evaluate(() => ({ count: document.querySelector('.sd-libhea
 assert.deepEqual(head, { count: String(FOLLOWED), add: true, tools: true }); checks++; console.log('  PASS title count, Add and Tools present');
 const ibSize = await p.evaluate(() => { const b = document.querySelector('.masthead-search').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; });
 ok('header search button is a 44x44 touch target', () => assert.deepEqual(ibSize, [44, 44]));
-const rows = await p.evaluate(() => { const c = document.querySelectorAll('.sd-chipbtn'); const top = (e) => Math.round(e.getBoundingClientRect().top); return { filter: top(document.querySelector('.sd-lfilter')), status: top(c[0]), platform: top(c[1]), sort: top(c[2]), firstTile: top(document.querySelector('.sd-ltile')) }; });
-ok(`phone: Filter + Status on the first row, Platform + Sort on the next, posters start at y=${rows.firstTile}`, () => { assert.equal(rows.filter, rows.status); assert.equal(rows.platform, rows.sort); assert.ok(rows.platform > rows.filter); assert.ok(rows.firstTile < 400, String(rows.firstTile)); });
+const rows = await p.evaluate(() => { const c = document.querySelectorAll('.sd-chipbtn'); const top = (e) => Math.round(e.getBoundingClientRect().top); return { filter: top(document.querySelector('.sd-lfilter')), status: top(c[0]), platform: top(c[1]), genre: top(c[2]), sort: top(c[3]), firstTile: top(document.querySelector('.sd-ltile')) }; });
+ok(`phone: Filter + Status on the first row, Platform + Genre on the next, then Sort, posters start at y=${rows.firstTile}`, () => { assert.equal(rows.filter, rows.status); assert.equal(rows.platform, rows.genre); assert.ok(rows.platform > rows.filter); assert.ok(rows.sort > rows.platform); assert.ok(rows.firstTile < 460, String(rows.firstTile)); });
 const chipNames = await p.evaluate(() => [...document.querySelectorAll('.sd-chipbtn')].map((c) => c.textContent.trim()));
-ok('toolbar buttons: Status, Platform, Sort, On my services', () => { assert.equal(chipNames[0], 'Status'); assert.equal(chipNames[1], 'Platform'); assert.match(chipNames[2], /^Sort/); assert.match(chipNames[3], /On my services/); });
+ok('toolbar buttons: Status, Platform, Genre, Sort, On my services', () => { assert.equal(chipNames[0], 'Status'); assert.equal(chipNames[1], 'Platform'); assert.equal(chipNames[2], 'Genre'); assert.match(chipNames[3], /^Sort/); assert.match(chipNames[4], /On my services/); });
 const flat = await p.evaluate(() => { const i = document.querySelector('.sd-lfilter input'); const c = getComputedStyle(i); return [c.borderTopWidth, c.paddingLeft, c.backgroundColor]; });
 ok('the filter field is ONE box: its inner <input> has no border, no padding and no background of its own (no double border)', () => assert.deepEqual(flat, ['0px', '0px', 'rgba(0, 0, 0, 0)']));
 let nn;
@@ -272,7 +272,7 @@ await clickText(p, '.sd-lclear.phone', 'Clear'); await wait(250);
 nn = await newNames(p); ok('Clear resets every filter', () => assert.equal(nn.length, FOLLOWED));
 
 // sort sheet + direction
-await p.evaluate(() => document.querySelectorAll('.sd-chipbtn')[2].click()); await wait(300);
+await p.evaluate(() => document.querySelectorAll('.sd-chipbtn')[3].click()); await wait(300);
 const sortOpts = await p.evaluate(() => [...document.querySelectorAll('.sd-sheetrow')].map((x) => x.textContent));
 ok('Sort sheet lists the five real sort orders', () => assert.deepEqual(sortOpts, ['Title', 'Recently watched', 'Recently added', 'Progress', 'Rating']));
 await clickText(p, '.sd-sheetrow', 'Rating'); await wait(200); await clickText(p, '.sd-sheet button', 'Done'); await wait(250);
@@ -281,7 +281,7 @@ ok(`sorting by Rating puts "${topRated}" first`, () => assert.equal(byRating[0],
 await p.evaluate(() => document.querySelector('button[aria-label$="tap to reverse"]').click()); await wait(200);
 const reversed = await newNames(p);
 ok('the arrow button reverses the order exactly', () => assert.deepEqual(reversed, byRating.slice().reverse()));
-const chipTxt = await p.evaluate(() => document.querySelectorAll('.sd-chipbtn')[2].textContent);
+const chipTxt = await p.evaluate(() => document.querySelectorAll('.sd-chipbtn')[3].textContent);
 ok('Sort chip reads "Sort Rating"', () => assert.match(chipTxt, /Sort\s*Rating/));
 await p.close();
 
@@ -493,7 +493,7 @@ await p.click('.sd-lclear.bar'); await wait(250);
 await p.evaluate(() => document.querySelectorAll('.sd-chipbtn')[1].click()); await wait(200);
 await p.click('.sd-libhead h1'); await wait(200); // an inert spot (the page title), not a poster tile
 assert.equal(await p.evaluate(() => !document.querySelector('.sd-pop')), true); checks++; console.log('  PASS outside click closes the popover');
-await p.evaluate(() => document.querySelectorAll('.sd-chipbtn')[2].click()); await wait(200); await p.keyboard.press('Escape'); await wait(200);
+await p.evaluate(() => document.querySelectorAll('.sd-chipbtn')[3].click()); await wait(200); await p.keyboard.press('Escape'); await wait(200);
 const escd = await p.evaluate(() => ({ closed: !document.querySelector('.sd-pop'), focus: document.activeElement.className }));
 ok('Escape closes the Sort popover and returns focus to its chip', () => { assert.equal(escd.closed, true); assert.match(escd.focus, /sd-chipbtn/); });
 // tools popover

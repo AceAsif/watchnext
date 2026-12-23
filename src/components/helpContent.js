@@ -102,6 +102,14 @@ export const HELP_SECTIONS = [
         a: ['Yes. On the show page tap ⋯ → “Fix watch dates…” and choose the right dates.'],
       },
       {
+        id: 'genre-filter',
+        q: 'Can I see only one genre, or movies from one year?',
+        a: [
+          'Yes. On Shows, tap “Genre” next to Platform. On Movies, tap “Genre” or “Year” under Sort. “Clear” shows everything again.',
+          'Genres come from TMDB. A show gets them at its next sync. Movies saved long ago or imported may have none: when you pick a genre, tap “Look up” to fetch them (20 at a time).',
+        ],
+      },
+      {
         id: 'favourite',
         q: 'How do I keep my favourite shows at the top?',
         a: ['Tap the heart (♥) on the show page. Favourites come first on Shows and Up Next.'],

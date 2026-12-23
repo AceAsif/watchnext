@@ -33,6 +33,7 @@ import {
   sortSummary,
   sortLabel,
   showResultState,
+  genreOptions,
 } from '../components/libraryLogic.js';
 import {
   LibHead,
@@ -249,6 +250,11 @@ export default function Shows({ openShow }) {
   if (filters.platform !== 'All' && !platforms.some((p) => p.id === filters.platform)) {
     platformOptions.push({ id: filters.platform, label: platformLabel(filters.platform), count: 0 });
   }
+  // Genres come from TMDB with the show's sync (no extra requests here); counts follow the other filters.
+  const genreBase = filterShows(base, { ...filters, genre: 'All' }, H);
+  const genreOpts = genreOptions(genreBase, ([, s]) => s.genres);
+  if (filters.genre !== 'All' && !genreOpts.some((o) => o.id === filters.genre)) genreOpts.push({ id: filters.genre, label: filters.genre, count: 0 });
+  const noGenres = genreBase.filter(([, s]) => !Array.isArray(s.genres)).length;
   const kind = emptyKind(followed.length, filters);
 
   return (
@@ -292,6 +298,18 @@ export default function Shows({ openShow }) {
                 onChange={(platform) => setFilter({ platform })}
                 layout="grid"
               />
+              {genreOpts.length > 1 && (
+                <ChipSelect
+                  chip={filters.genre === 'All' ? 'Genre' : filters.genre}
+                  active={filters.genre !== 'All'}
+                  title="Genre"
+                  subtitle={noGenres ? `${noGenres} show${noGenres === 1 ? ' has' : 's have'} no genres yet: they get them at the next sync.` : 'Genres from TMDB'}
+                  options={genreOpts}
+                  value={filters.genre}
+                  onChange={(genre) => setFilter({ genre })}
+                  popWidth={240}
+                />
+              )}
               <ChipSelect
                 chip={<><span className="dim">Sort</span> {sortLabel(sortBy)}</>}
                 title="Sort shows"

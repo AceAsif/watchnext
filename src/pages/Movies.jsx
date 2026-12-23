@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ScoresRow from '../components/ScoresRow.jsx';
 import WatchLinks from '../components/WatchLinks.jsx';
 import { regionBlock } from '../components/watchLinksLogic.js';
@@ -18,6 +18,7 @@ import {
   setMovieNote,
   movieStatus,
   setMovieReleased,
+  setMovieGenres,
 } from '../store/db.js';
 import { FIX_RESULTS_MAX } from '../components/movieSearchLogic.js';
 import { searchMovies, movieDetails, movieDetailsWithCredits, hasKey, img, movieVideos, pickTrailer } from '../api/tmdb.js';
@@ -43,12 +44,16 @@ import {
   shownMovies,
   movieSortSummary,
   movieResultState,
+  genreOptions,
+  groupGenres,
+  yearOptions,
 } from '../components/libraryLogic.js';
 import {
   LibHead,
   AddButton,
   FilterField,
   SegmentedSort,
+  ChipSelect,
   CountLine,
   ToolbarClear,
   LibEmpty,
@@ -62,6 +67,8 @@ import { notify, notifyError, reason, askConfirm } from '../components/appDialog
 import { localDate } from '../components/csvExport.js';
 
 const searchMoviesList = (q) => searchMovies(q).then((d) => d.results || []);
+// Movies → Genre: missing genres are looked up this many per tap (never the whole library at once).
+const GENRE_BATCH = 20;
 
 // "Movies" (the grid of watched films) or "Collections" (film series and how far you are).
 const MOVIE_VIEWS = [
@@ -82,6 +89,10 @@ export default function Movies() {
   const [details, setDetails] = useState({}); // tmdbId -> TMDB movie details
   const [libQuery, setLibQuery] = useState(''); // filters the watched grid
   const [sortBy, setSortBy] = useState('recent'); // 'recent' | 'title' | 'rating'
+  const [genre, setGenre] = useState('All'); // a TMDB genre name, or 'All'
+  const [year, setYear] = useState('All'); // a release year like '2019', or 'All'
+  const [lookup, setLookup] = useState(null); // { done, total } while looking up missing genres
+  const triedGenres = useRef(new Set()); // TMDB ids already looked up on this visit (a failing one never blocks the rest)
   const [view, setView] = useState('all'); // 'all' | 'collections'
   const [collFocus, setCollFocus] = useState(null); // { id } the collection a movie sheet asked to see
 
@@ -254,7 +265,40 @@ export default function Movies() {
     if (m) openMovie(m);
   };
   const addNextToWatchlist = async (part) => addMovieToWatchlist(await movieDetails(part.id));
-  const shown = useMemo(() => shownMovies(groups, libQuery, sortBy), [groups, libQuery, sortBy]);
+  const shown = useMemo(() => shownMovies(groups, libQuery, sortBy, genre, year), [groups, libQuery, sortBy, genre, year]);
+  // Picker counts follow the other filters (like Shows); a chosen value stays listed even at 0.
+  const genreOpts = useMemo(() => {
+    const o = genreOptions(shownMovies(groups, libQuery, sortBy, 'All', year), groupGenres);
+    return genre !== 'All' && !o.some((x) => x.id === genre) ? [...o, { id: genre, label: genre, count: 0 }] : o;
+  }, [groups, libQuery, sortBy, year, genre]);
+  const yearOpts = useMemo(() => {
+    const o = yearOptions(shownMovies(groups, libQuery, sortBy, genre, 'All'));
+    return year !== 'All' && !o.some((x) => x.id === year) ? [...o, { id: year, label: year, count: 0 }] : o;
+  }, [groups, libQuery, sortBy, genre, year]);
+  const filtering = !!libQuery.trim() || genre !== 'All' || year !== 'All';
+  const clearLib = () => { setLibQuery(''); setGenre('All'); setYear('All'); };
+  // Films saved without genres (old entries, imports) can't match a genre. Look them up only when
+  // asked, GENRE_BATCH per tap, 3 at a time: never the whole library at once.
+  const noGenre = groups.filter((g) => g.tmdbId && !groupGenres(g) && !triedGenres.current.has(g.tmdbId));
+  const lookUpGenres = async () => {
+    const batch = noGenre.slice(0, GENRE_BATCH);
+    let next = 0, done = 0, failed = 0, lastErr = null;
+    setLookup({ done: 0, total: batch.length });
+    const worker = async () => {
+      while (next < batch.length) {
+        const g = batch[next++];
+        triedGenres.current.add(g.tmdbId);
+        try {
+          const d = await movieDetails(g.tmdbId);
+          setMovieGenres(g.tmdbId, ((d && d.genres) || []).map((x) => x.name));
+        } catch (e) { failed++; lastErr = e; }
+        setLookup({ done: ++done, total: batch.length });
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    setLookup(null);
+    if (failed) notifyError(`Could not look up genres for ${failed} movie${failed === 1 ? '' : 's'}: ${reason(lastErr)}.`);
+  };
 
   const sel = openIndex != null ? movies.find((m) => m.index === openIndex) : null;
   // For the Cast card's "✓ In library" marks (a person's other titles you already have).
@@ -314,16 +358,51 @@ export default function Movies() {
               <span className="sd-lbl">Sort</span>
               <SegmentedSort options={MOVIE_SORTS} value={sortBy} onChange={setSortBy} label="Sort movies" />
             </div>
-            {libQuery.trim() && <ToolbarClear onClear={() => setLibQuery('')} />}
+            <div className="sd-lbar-chips">
+              <ChipSelect
+                chip={genre === 'All' ? 'Genre' : genre}
+                active={genre !== 'All'}
+                title="Genre"
+                subtitle="Genres from TMDB"
+                options={genreOpts}
+                value={genre}
+                onChange={setGenre}
+                popWidth={240}
+              />
+              <ChipSelect
+                chip={year === 'All' ? 'Year' : year}
+                active={year !== 'All'}
+                title="Release year"
+                options={yearOpts}
+                value={year}
+                onChange={setYear}
+                popWidth={200}
+              />
+            </div>
+            {filtering && <ToolbarClear onClear={clearLib} />}
           </div>
           <CountLine
             shown={shown.length}
             total={groups.length}
             noun="movies"
             summary={movieSortSummary(sortBy)}
-            filtered={!!libQuery.trim()}
-            onClear={() => setLibQuery('')}
+            filtered={filtering}
+            onClear={clearLib}
           />
+          {genre !== 'All' && noGenre.length > 0 && hasKey() && (
+            <div className="sd-genre-missing" data-testid="genre-missing">
+              <span>
+                {lookup
+                  ? `Looking up genres ${lookup.done}/${lookup.total}…`
+                  : `${noGenre.length} movie${noGenre.length === 1 ? ' has' : 's have'} no genres saved yet, so ${noGenre.length === 1 ? 'it' : 'they'} can’t show here.`}
+              </span>
+              {!lookup && (
+                <button type="button" className="sd-linkbtn" onClick={lookUpGenres}>
+                  Look up {Math.min(GENRE_BATCH, noGenre.length)}
+                </button>
+              )}
+            </div>
+          )}
         </>
       )}
 
@@ -348,15 +427,15 @@ export default function Movies() {
       ) : (
         <LibEmpty
           icon={<FilmIcon size={28} />}
-          title={`Nothing called “${libQuery.trim()}” in your library`}
+          title={genre === 'All' && year === 'All' ? `Nothing called “${libQuery.trim()}” in your library` : 'No movies match these filters'}
           actions={
             <>
-              <ResBtn kind="primary" onClick={() => openAdd(libQuery.trim())}>Search TMDB for “{libQuery.trim()}”</ResBtn>
-              <button type="button" className="sd-lclear" onClick={() => setLibQuery('')}>Clear filter</button>
+              {libQuery.trim() && <ResBtn kind="primary" onClick={() => openAdd(libQuery.trim())}>Search TMDB for “{libQuery.trim()}”</ResBtn>}
+              <button type="button" className="sd-lclear" onClick={clearLib}>Clear filter</button>
             </>
           }
         >
-          Check the spelling, or look it up on TMDB to add it.
+          {genre === 'All' && year === 'All' ? 'Check the spelling, or look it up on TMDB to add it.' : 'Try another genre or year, or clear the filters.'}
         </LibEmpty>
       )}
 
