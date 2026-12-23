@@ -36,7 +36,8 @@ NAMES.forEach((name, i) => {
   const k = i % 6; const total = k === 4 || k === 5 ? undefined : (k === 3 ? 24 : 12);
   const seen = k === 0 ? 12 : k === 1 ? 5 : k === 2 ? 0 : k === 3 ? 24 : k === 4 ? 3 : 0;
   shows[`tmdb:${1000 + i}`] = {
-    name, tmdbId: 1000 + i, followed: i % 17 !== 16, watchlist: i % 17 === 16, poster: null, totalEpisodes: total, watched: W(seen),
+    // Watchlist-only shows have no ticks: since 23 Nov the app follows a watchlist show with ticks at start (followWatchedShows).
+    name, tmdbId: 1000 + i, followed: i % 17 !== 16, watchlist: i % 17 === 16, poster: null, totalEpisodes: total, watched: W(i % 17 === 16 ? 0 : seen),
     platform: PLATS[i % 7], rating: [0, 1, 2, 3, 4, 5, undefined][i % 7], addedAt: i % 3 === 0 ? `2026-0${1 + (i % 9)}-1${i % 9}T10:00:00.000Z` : undefined,
     lastSynced: i % 4 === 0 ? undefined : '2026-09-01T00:00:00.000Z', runtimeMin: 40, genres: ['Drama'],
   };
