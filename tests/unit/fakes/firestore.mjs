@@ -21,11 +21,15 @@ globalThis.__fs = {
   failNextCommit: false,
   failNextSetDoc: false,
   initialCollectionSnapshot: false,
+  holdGetDocs: null, // a promise: getDocs waits for it (a slow sign-in pull)
+  failNextGetDocs: false,
 };
 export const doc = (db, ...parts) => ({ path: parts.join('/') });
 export const collection = (db, ...parts) => ({ path: parts.join('/'), isCollection: true });
 export async function getDoc(ref) { return snapOf(ref.path); }
 export async function getDocs(ref) {
+  if (globalThis.__fs.holdGetDocs) await globalThis.__fs.holdGetDocs;
+  if (globalThis.__fs.failNextGetDocs) { globalThis.__fs.failNextGetDocs = false; throw new Error('offline'); }
   const kids = [...docs.keys()].filter((p) => p.startsWith(ref.path + '/') && p.split('/').length === ref.path.split('/').length + 1);
   const list = kids.map((p) => snapOf(p));
   return { forEach: (f) => list.forEach(f), docs: list };
