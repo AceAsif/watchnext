@@ -13,10 +13,13 @@ const LOCAL = [
   '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
 ].filter(Boolean);
 
+// Mocked TMDB/OMDb replies in some suites have no CORS header; a normal Chrome blocks them, the sandbox Chromium did not.
+const LOCAL_ARGS = ['--disable-web-security', ...(process.getuid && process.getuid() === 0 ? ['--no-sandbox'] : [])];
+
 export async function launchBrowser(puppeteer) {
   if (process.env.CHROME_PATH) {
     if (!fs.existsSync(process.env.CHROME_PATH)) throw new Error(`CHROME_PATH does not exist: ${process.env.CHROME_PATH}`);
-    return puppeteer.launch({ executablePath: process.env.CHROME_PATH, headless: true });
+    return puppeteer.launch({ executablePath: process.env.CHROME_PATH, headless: true, args: LOCAL_ARGS });
   }
   try {
     const { default: chromium } = await import('@sparticuz/chromium');
@@ -26,5 +29,5 @@ export async function launchBrowser(puppeteer) {
   }
   const exe = LOCAL.find((p) => fs.existsSync(p));
   if (!exe) throw new Error('No Chrome/Edge found. Install Chrome, or set CHROME_PATH to the browser .exe.');
-  return puppeteer.launch({ executablePath: exe, headless: true, args: process.getuid && process.getuid() === 0 ? ['--no-sandbox'] : [] });
+  return puppeteer.launch({ executablePath: exe, headless: true, args: LOCAL_ARGS });
 }
