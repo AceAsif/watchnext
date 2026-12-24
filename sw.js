@@ -4,7 +4,7 @@
 // worker each release — which skips waiting, claims clients and purges the
 // old app cache. Result: new code loads on the next visit with no manual
 // cache clearing. Left as the literal placeholder for local `npm run deploy`.
-const BUILD = '8e1c3a6a5af0a2abb34866ffc5dddd81edca888a';
+const BUILD = '5bfe36c89b8768ddf0ad5ecd9e2527a15b3d2fb9';
 const APP_CACHE = 'watchnext-app-' + BUILD;
 const IMG_CACHE = 'watchnext-img'; // stable across deploys — posters never change
 
