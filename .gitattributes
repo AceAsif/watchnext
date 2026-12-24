@@ -1,2 +1,5 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# LF in the repo and on disk, so checks give the same result on Windows and in CI.
+* text=auto eol=lf
+# Binary files.
+*.png binary
+*.docx binary
