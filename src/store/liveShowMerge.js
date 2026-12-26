@@ -99,10 +99,17 @@ export function applyRemoteShow(local, remote, base) {
 // the cloud copy now was un-ticked there: leave it out. An episode this device ticked since is never
 // in the list, so a tick made offline is never dropped. Entries with real work on them (a rewatch
 // count above 1, a hand-set date) are always kept. No list (first run, cleared storage) = the old union.
-// Un-ticks made HERE while offline are not covered: the union brings that episode back.
-export function mergeWatchedOnPull(remote, local, synced) {
-  const r = isObj(remote) ? remote : {};
+// Un-ticks made HERE and not uploaded yet (offline, then the app restarted): `unticked` is
+// { key: the episode as it was when removed } from this device's un-tick list (cloudEngine.js).
+// Such an episode is not brought back, unless the cloud copy differs from what was removed:
+// then it was ticked again on another device, and that newer tick wins.
+export function mergeWatchedOnPull(remote, local, synced, unticked) {
+  let r = isObj(remote) ? remote : {};
   let l = isObj(local) ? local : {};
+  if (isObj(unticked)) {
+    r = { ...r };
+    for (const [k, v] of Object.entries(unticked)) if (!(k in l) && k in r && sameValue(r[k], v)) delete r[k];
+  }
   if (Array.isArray(synced) && isObj(remote)) {
     const was = new Set(synced);
     l = {};
@@ -115,6 +122,15 @@ export function mergeWatchedOnPull(remote, local, synced) {
   return mergeWatched(r, l);
 }
 
+// Episodes the cloud copy `base` has and `show` no longer has: un-ticked here. { key: base value }
+export function untickedSince(base, show) {
+  const bw = isObj(base) && isObj(base.watched) ? base.watched : {};
+  const sw = isObj(show) && isObj(show.watched) ? show.watched : {};
+  const out = {};
+  for (const k of Object.keys(bw)) if (!(k in sw) && !BAD_KEYS.has(k)) out[k] = bw[k];
+  return out;
+}
+
 // Remembers, per show, the cloud copy this device last saw. It lives in memory only: after a
 // restart the sign-in pull rebuilds it (cloudEngine.js).
 export function createBaseTracker() {
@@ -125,6 +141,7 @@ export function createBaseTracker() {
     forget(id) { bases.delete(id); },
     clear() { bases.clear(); },
     has: (id) => bases.has(id),
+    get: (id) => bases.get(id), // read only: showPatch.js compares against it
     // { showId: [episode keys the cloud held] }: the small list the sign-in pull needs after a restart
     watchedKeys() {
       const out = {};

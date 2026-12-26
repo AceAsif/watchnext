@@ -45,7 +45,7 @@ import { mergeEpRatings } from './epRatings.js';
 import { mergeOldViews } from './oldViews.js';
 import { runWipe, wipeDecision, isValidWipe, readMeta, writeMeta } from './wipeLogic.js';
 import { mergeWatched } from './watchedMerge.js';
-import { createBaseTracker, mergeWatchedOnPull, sameValue } from './liveShowMerge.js';
+import { createBaseTracker, mergeWatchedOnPull, sameValue, untickedSince } from './liveShowMerge.js';
 
 // --- sync engine state ---
 let uid = null;
@@ -78,7 +78,33 @@ function saveSynced(force) {
 }
 function forgetSynced() {
   syncedKeys = {};
-  try { localStorage.removeItem(SYNCED_KEY); } catch (e) { /* ignore */ }
+  unticks = {};
+  try { localStorage.removeItem(SYNCED_KEY); localStorage.removeItem(UNTICK_KEY); } catch (e) { /* ignore */ }
+}
+// Device-only list of episodes un-ticked HERE and not uploaded yet: { showId: { key: episode as it
+// was } }, per account. Saved before each upload, a show's entries dropped once its upload lands. The
+// sign-in pull won't bring those episodes back after a restart (handover section 12, limit 1).
+// Never uploaded, not in backups; signing out keeps it, another account never reads it.
+const UNTICK_KEY = 'watchnext-unticks-v1';
+let unticks = {};
+function readUntickStore() {
+  try {
+    const o = JSON.parse(localStorage.getItem(UNTICK_KEY) || 'null');
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+  } catch (e) { return {}; }
+}
+function loadUnticks(forUid) {
+  const m = readUntickStore()[forUid];
+  return m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+}
+function saveUnticks() {
+  if (!uid) return;
+  const o = readUntickStore();
+  if (Object.keys(unticks).length) o[uid] = unticks; else delete o[uid];
+  try {
+    if (Object.keys(o).length) localStorage.setItem(UNTICK_KEY, JSON.stringify(o));
+    else localStorage.removeItem(UNTICK_KEY);
+  } catch (e) { /* storage full: best effort */ }
 }
 
 // --- per-account sync record (localStorage) -------------------------------
@@ -250,6 +276,7 @@ function startSync(newUid) {
   pulledOnce = false;
   showBases.clear();
   syncedKeys = loadSynced(newUid); // from the last session: used by the pull below
+  unticks = loadUnticks(newUid);
   reportSyncing(true); // the first download of this account's library has started
   // The pull checks for a wipe marker BEFORE merging. Only after it has finished
   // do we start listening for markers written later, so the two never race.
@@ -415,7 +442,12 @@ async function pullAndMerge(forUid) {
         return;
       }
       // Union watched maps so an episode marked on either device stays marked.
-      const watched = mergeWatchedOnPull(remote.watched, local.watched, syncedKeys[d.id]);
+      const watched = mergeWatchedOnPull(remote.watched, local.watched, syncedKeys[d.id], unticks[d.id]);
+      if (unticks[d.id]) {
+        // keep only un-ticks the cloud still has to hear about (they go up with the upload below)
+        const left = Object.fromEntries(Object.entries(unticks[d.id]).filter(([k]) => !(k in watched) && remote.watched && k in remote.watched));
+        if (Object.keys(left).length) unticks[d.id] = left; else delete unticks[d.id];
+      }
       const merged = { ...remote, ...local, watched };
       // Episode notes are a union too, so a note written on another device isn't
       // lost when this device already has some of its own (yours win per episode).
@@ -453,6 +485,7 @@ async function pullAndMerge(forUid) {
 
   syncedKeys = {};
   saveSynced(true); // what the cloud holds now, kept for the next app start
+  saveUnticks();
   // Push the merged result back up once, so both sides converge: only shows the cloud lacks, holds
   // differently, or holds without this device's wipe stamp (it used to be all ~260 at every start).
   const seenWipeAt = syncMeta(forUid).seenWipeAt;
@@ -488,8 +521,11 @@ async function flush() {
     if (show) {
       batch.set(doc(db, 'users', uid, 'shows', id), seenWipeAt ? { ...show, _wipeAt: seenWipeAt } : show);
       sent.set(id, showBases.snap(show));
+      const gone = untickedSince(showBases.get(id), show);
+      if (Object.keys(gone).length) unticks[id] = { ...unticks[id], ...gone };
     }
   });
+  saveUnticks(); // before the upload: if it never lands (offline, app closed), the next start still knows
   if (hasDeletes) {
     deletedIds.forEach((id) => {
       batch.delete(doc(db, 'users', uid, 'shows', id));
@@ -516,7 +552,8 @@ async function flush() {
 
   try {
     await batch.commit();
-    sent.forEach((snapshot, id) => showBases.remember(id, snapshot));
+    sent.forEach((snapshot, id) => { showBases.remember(id, snapshot); delete unticks[id]; });
+    saveUnticks();
     saveSynced(document.visibilityState === 'hidden');
     touchSync(uid);
   } catch (err) {
