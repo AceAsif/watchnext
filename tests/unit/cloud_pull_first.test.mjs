@@ -32,7 +32,7 @@ const flushNow = async () => { document.visibilityState = 'hidden'; handlers.vis
 const cloud = () => Object.keys(FS.docs.get(PATH).watched).sort();
 const local = () => Object.keys(D.getState().shows['tmdb:1'].watched).sort();
 const keys = (...nums) => nums.map((e) => `9x${e}`).sort();
-const showWrites = () => FS.writes.filter(([op, p]) => op === 'set' && p === PATH).length;
+const showWrites = () => FS.writes.filter(([op, p]) => (op === 'set' || op === 'update') && p === PATH).length;
 
 let release;
 FS.holdGetDocs = new Promise((r) => { release = r; });
@@ -62,7 +62,7 @@ await t('a FAILED pull: still nothing uploaded, and the pull is retried later', 
   globalThis.__auth.emit({ uid: 'u1', email: 'a@x.co' }); await settle();
   D.markEpisode('tmdb:1', 9, 12, 45);
   await flushNow();
-  assert.equal(FS.writes.filter(([op, p]) => op === 'set' && p === PATH).length, 1, 'no new show upload after the failed pull');
+  assert.equal(FS.writes.filter(([op, p]) => (op === 'set' || op === 'update') && p === PATH).length, 1, 'no new show upload after the failed pull');
   assert.ok(FS.writes.length === before, 'nothing written at all');
   const realNow = Date.now;
   Date.now = () => realNow() + 31000; // 30 s later: the next flush retries the pull
