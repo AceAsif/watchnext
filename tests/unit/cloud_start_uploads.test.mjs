@@ -33,7 +33,7 @@ let n = 0;
 const t = async (name, fn) => { await fn(); n++; console.log('ok  -', name); };
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 const flushNow = async () => { document.visibilityState = 'hidden'; handlers.visibilitychange(); document.visibilityState = 'visible'; await settle(); };
-const showSets = (from) => FS.writes.slice(from).filter(([op, p]) => op === 'set' && p.startsWith('users/u1/shows/')).map(([, p]) => p.split('/').pop()).sort();
+const showSets = (from) => FS.writes.slice(from).filter(([op, p]) => (op === 'set' || op === 'update') && p.startsWith('users/u1/shows/')).map(([, p]) => p.split('/').pop()).sort();
 const start = async () => { const from = FS.writes.length; globalThis.__auth.emit({ uid: 'u1', email: 'a@x.co' }); await settle(); await flushNow(); return showSets(from); };
 const stop = async () => { globalThis.__auth.emit(null); await settle(); };
 
