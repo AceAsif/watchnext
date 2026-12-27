@@ -18,16 +18,25 @@ const ONGOING = new Set(['returning series', 'in production', 'planned', 'pilot'
 export const isOngoing = (show) => ONGOING.has(String((show && show.status) || '').trim().toLowerCase());
 const seenCount = (show) => Object.keys((show && show.watched) || {}).length;
 
+// TMDB can say "Returning Series" for a show that has ended (Emily in Paris): ⋯ → Mark as finished
+// sets `markedFinished` (a date; null after "Not finished after all"). It counts only while every
+// listed episode is watched, so a new season TMDB adds later un-finishes the show on its own.
+const ended = (show) => !isOngoing(show) || !!(show && show.markedFinished);
 export function isFinishedShow(show) {
   const total = show && show.totalEpisodes;
-  return !!total && total > 0 && seenCount(show) >= total && !isOngoing(show);
+  return !!total && total > 0 && seenCount(show) >= total && ended(show);
+}
+// Offer "Mark as finished": every episode watched, but TMDB still calls the show running.
+export function canMarkFinished(show) {
+  const total = show && show.totalEpisodes;
+  return !!total && total > 0 && seenCount(show) >= total && !ended(show);
 }
 
 // Would marking `added` more (new) episodes complete the show? Used to offer the card
 // right after the final episode is marked.
 export function becomesFinished(show, added) {
   const total = show && show.totalEpisodes;
-  if (!total || total <= 0 || !(added > 0) || isOngoing(show)) return false;
+  if (!total || total <= 0 || !(added > 0) || !ended(show)) return false;
   const seen = seenCount(show);
   return seen < total && seen + added >= total;
 }

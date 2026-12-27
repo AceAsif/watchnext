@@ -14,6 +14,7 @@ import {
   undoEpisodeRewatch,
   toggleFollow,
   setShowDropped,
+  setShowFinished,
   setWatchDates,
   restoreWatchDates,
   setShowRating,
@@ -60,7 +61,7 @@ import { WhenSheet, FixDatesSheet } from '../components/WatchDateSheets.jsx';
 import { stampForDay, fixedToast, watchedList } from '../components/watchDatesLogic.js';
 import { normalizeProviders, needsCheck } from '../components/servicesLogic.js';
 import WatchLinks from '../components/WatchLinks.jsx';
-import { isFinishedShow, becomesFinished } from '../components/finishCardLogic.js';
+import { isFinishedShow, becomesFinished, canMarkFinished } from '../components/finishCardLogic.js';
 import { looksLikeAnime, altTitles, summaryLine } from '../components/animeLogic.js';
 import { Bar, Chevron, Sheet } from '../components/ui.jsx';
 import { useSpoilerShield, isShielded, epTitle } from '../components/spoilerShield.js';
@@ -1073,6 +1074,17 @@ export default function ShowDetail({ id, onBack }) {
               {show.dropped === true ? 'Resume watching' : 'Drop this show'}
             </span>
           </button>
+          {(show.markedFinished || canMarkFinished(show)) && (
+            <button
+              className="sd-row sd-sep"
+              data-testid="mark-finished-row"
+              onClick={() => { setShowFinished(id, !show.markedFinished); setSheet(null); }}
+            >
+              <span style={{ flexGrow: 1, color: 'var(--sd-text-2)' }}>
+                {show.markedFinished ? 'Not finished after all' : 'Mark as finished (TMDB still says it is airing)'}
+              </span>
+            </button>
+          )}
           {(rewatching || seen > 0) && (
             <button
               className="sd-row sd-sep"

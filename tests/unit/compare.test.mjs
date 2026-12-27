@@ -33,6 +33,13 @@ t('the file holds only what was asked: titles, ratings, ♥, finished/dropped', 
   const txt = JSON.stringify(f);
   for (const bad of ['secret', 'private', 'watchedAt', 'notes', '2026-01-01', 'Arrival', 'Bluey', 'email']) assert.ok(!txt.includes(bad), bad);
 });
+t('a show TMDB calls running counts as finished once you marked it finished', () => {
+  const ep = { at: '2026-01-02T00:00:00Z', min: 40, n: 1 };
+  const emily = { tmdbId: 7, name: 'Emily', status: 'Returning Series', totalEpisodes: 1, watched: { '1x1': ep } };
+  const done = (sh) => buildCompareFile({ shows: { e: sh }, movies: [] }, 'A', NOW).shows[0].done;
+  assert.equal(done(emily), undefined);
+  assert.equal(done({ ...emily, markedFinished: '2026-12-27T00:00:00Z' }), 1);
+});
 t('a film watched twice is one row with the highest rating and the count', () => {
   const f = buildCompareFile(ME, 'A', NOW);
   assert.deepEqual(f.movies.find((m) => m.n === 'Heat'), { id: 10, n: 'Heat', y: '1995', r: 4.5, x: 2 });
