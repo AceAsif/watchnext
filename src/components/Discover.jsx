@@ -15,6 +15,7 @@ import { hiddenKeySet, hiddenList } from './hiddenLogic.js';
 import { trailerUrl } from './movieNightLogic.js';
 import { Empty } from './LibraryUI.jsx';
 import MovieNightSheet from './MovieNightSheet.jsx';
+import Topics from './Topics.jsx';
 import { Chevron, Sheet } from './ui.jsx';
 import { notifyError, reason } from './appDialogs.js';
 
@@ -208,6 +209,7 @@ export default function Discover() {
     return (
       <div className="sd-gap10">
         {movieNight}
+        <Topics />
         <Empty>
           Watch, rate or add a few shows or movies, and Discover will learn your taste from them to find what to
           watch next.
@@ -221,6 +223,7 @@ export default function Discover() {
   return (
     <div className="sd-gap10 sd-disc" ref={rootRef}>
       {movieNight}
+      <Topics />
 
       {busy && (
         <div className="sd-card sd-pad sd-disc-learn" role="status" aria-live="polite" data-testid="disc-progress">

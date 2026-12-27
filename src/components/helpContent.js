@@ -223,6 +223,15 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'topics',
+        q: 'How do I find shows about a topic like finance?',
+        a: [
+          'Watchlist → Discover → Topics: tap Finance or Geopolitics. You see popular shows and movies on that subject that are not in your library yet.',
+          'Use Shows, Movies or Both, “Documentaries only”, and “On my services” to narrow the list. Tap a title to read about it and add it to your Watchlist.',
+          'Topics come from TMDB keywords added by its users, so now and then a title is only loosely on the subject.',
+        ],
+      },
+      {
         id: 'new-on',
         q: 'What is new on my streaming services?',
         a: ['Watchlist → New shows titles that arrived this week on the services you ticked in Settings → My services.'],
