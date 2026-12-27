@@ -175,6 +175,31 @@ await p.evaluate(() => [...document.querySelectorAll('[role=dialog] button')].fi
 await ok('Done closes the sheet', async () => assert.equal(await has(p, '[role=dialog]'), false));
 await back(p);
 
+// ---- ⋯ → Mark as finished: TMDB still says "Returning Series" for a show that has ended
+const menu = async (pg) => { await pg.evaluate(() => document.querySelector('button[aria-label="More actions"]').click()); await wait(400); };
+const markRow = (pg) => pg.evaluate(() => { const r = document.querySelector('[data-testid=mark-finished-row]'); return r ? r.innerText.trim() : null; });
+await openShow(p, 'Still Running'); await menu(p);
+await ok('Mark as finished is NOT offered while an episode is left', async () => assert.equal(await markRow(p), null));
+await p.keyboard.press('Escape'); await wait(300); await back(p);
+await openShow(p, 'Running Caught Up'); await menu(p);
+await ok('all watched + TMDB says airing: ⋯ offers "Mark as finished"', async () => assert.match(await markRow(p), /^Mark as finished/));
+await p.screenshot({ path: `${OUT}/mark_finished_menu_phone.png` });
+await p.evaluate(() => document.querySelector('[data-testid=mark-finished-row]').click()); await wait(400);
+await ok('after marking: the "You finished" button appears, the mark is saved on the show, and it is in Your recent changes', async () => {
+  assert.equal(await has(p, '[data-testid=finish-card-btn]'), true);
+  const st = await p.evaluate(() => JSON.parse(localStorage.getItem('watchnext-state-v1')).shows['tmdb:6']); assert.match(String(st.markedFinished), /^\d{4}-\d{2}-\d{2}T/);
+  const log = await p.evaluate(() => localStorage.getItem('watchnext-activity-v1') || ''); assert.match(log, /Marked as finished/);
+});
+await menu(p);
+await ok('⋯ now says "Not finished after all"; tapping it hides the button again (saved as null, not deleted)', async () => {
+  assert.equal(await markRow(p), 'Not finished after all');
+  await p.evaluate(() => document.querySelector('[data-testid=mark-finished-row]').click()); await wait(400);
+  assert.equal(await has(p, '[data-testid=finish-card-btn]'), false);
+  const st = await p.evaluate(() => JSON.parse(localStorage.getItem('watchnext-state-v1')).shows['tmdb:6']); assert.strictEqual(st.markedFinished, null);
+});
+await ok('no sideways scroll on the phone', async () => assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false));
+await back(p);
+
 // ---- the prompt right after marking the final episode
 const bigMark = (pg) => clickText(pg, 'Mark S01', 'button');
 await openShow(p, 'Almost'); await bigMark(p); await wait(400);
