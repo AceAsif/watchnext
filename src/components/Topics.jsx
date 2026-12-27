@@ -98,7 +98,7 @@ export default function Topics() {
                 : (
                   <div className="sd-disc-strip">
                     {items.map((c) => (
-                      <div className="sd-disc-card" key={c.key} data-key={c.key}>
+                      <div className="sd-disc-card" key={c.key} data-topic-key={c.key}>{/* not data-key: Discover's seen tracker counts only its own cards */}
                         <span className="sd-tilebtn-art">
                           <button type="button" className="sd-disc-open" onClick={() => setPreview(c)} aria-label={`About ${c.name}`}>
                             {c.poster ? <img src={img(c.poster, 'w342')} alt="" loading="lazy" /> : null}
