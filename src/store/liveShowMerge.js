@@ -125,6 +125,7 @@ export function createBaseTracker() {
     forget(id) { bases.delete(id); },
     clear() { bases.clear(); },
     has: (id) => bases.has(id),
+    get: (id) => bases.get(id), // read only: showPatch.js compares against it
     // { showId: [episode keys the cloud held] }: the small list the sign-in pull needs after a restart
     watchedKeys() {
       const out = {};

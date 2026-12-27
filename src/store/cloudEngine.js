@@ -23,6 +23,7 @@ import {
 } from 'firebase/auth';
 import {
   collection,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -46,6 +47,7 @@ import { mergeOldViews } from './oldViews.js';
 import { runWipe, wipeDecision, isValidWipe, readMeta, writeMeta } from './wipeLogic.js';
 import { mergeWatched } from './watchedMerge.js';
 import { createBaseTracker, mergeWatchedOnPull, sameValue } from './liveShowMerge.js';
+import { showPatch } from './showPatch.js';
 
 // --- sync engine state ---
 let uid = null;
@@ -53,6 +55,7 @@ let unsubShows = null;
 let flushTimer = null;
 let applyingRemote = false;
 let wiping = false; // true while wipeEverywhere() runs: pauses the normal flush
+const sendWhole = new Set(); // show ids whose last upload failed: the retry writes the whole show
 // The copy of each show the cloud was last known to hold (downloaded or uploaded). The live listener
 // compares it with this device's copy to find ticks made here and not uploaded yet, and keeps them
 // (liveShowMerge.js). In memory only: the sign-in pull rebuilds it.
@@ -249,6 +252,7 @@ function startSync(newUid) {
   uid = newUid;
   pulledOnce = false;
   showBases.clear();
+  sendWhole.clear();
   syncedKeys = loadSynced(newUid); // from the last session: used by the pull below
   reportSyncing(true); // the first download of this account's library has started
   // The pull checks for a wipe marker BEFORE merging. Only after it has finished
@@ -371,6 +375,7 @@ function stopSync() {
   pulledOnce = false;
   uid = null;
   showBases.clear();
+  sendWhole.clear();
   reportSyncing(false);
   clearInterval(flushTimer);
   flushTimer = null;
@@ -485,10 +490,19 @@ async function flush() {
   showIds.forEach((id) => {
     if (hasDeletes && deletedIds.has(id)) return; // a delete wins over an update
     const show = state.shows[id];
-    if (show) {
-      batch.set(doc(db, 'users', uid, 'shows', id), seenWipeAt ? { ...show, _wipeAt: seenWipeAt } : show);
-      sent.set(id, showBases.snap(show));
+    if (!show) return;
+    const ref = doc(db, 'users', uid, 'shows', id);
+    // Only what changed since the cloud copy, so two devices ticking the same show don't overwrite
+    // each other (showPatch.js). Whole show when the cloud copy is unknown or the last try failed.
+    const patch = sendWhole.has(id) ? null : showPatch(showBases.get(id), show, deleteField());
+    if (patch) {
+      if (seenWipeAt) patch._wipeAt = seenWipeAt;
+      if (Object.keys(patch).length === 0) return; // changed and changed back: nothing to send
+      batch.update(ref, patch);
+    } else {
+      batch.set(ref, seenWipeAt ? { ...show, _wipeAt: seenWipeAt } : show);
     }
+    sent.set(id, showBases.snap(show));
   });
   if (hasDeletes) {
     deletedIds.forEach((id) => {
@@ -516,13 +530,14 @@ async function flush() {
 
   try {
     await batch.commit();
-    sent.forEach((snapshot, id) => showBases.remember(id, snapshot));
+    sent.forEach((snapshot, id) => { showBases.remember(id, snapshot); sendWhole.delete(id); });
     saveSynced(document.visibilityState === 'hidden');
     touchSync(uid);
   } catch (err) {
     console.error('Cloud sync failed, will retry on next change:', err);
-    // put everything back so the next flush retries it
-    showIds.forEach(markShowDirty);
+    // put everything back so the next flush retries it; shows go up whole then (an update fails
+    // for good if the document is gone, and would keep failing the whole batch)
+    showIds.forEach((id) => { markShowDirty(id); sendWhole.add(id); });
     if (hasDeletes) deletedIds.forEach(queueShowDelete);
     if (movies) markMoviesDirty();
     if (goals) markGoalsDirty();
@@ -572,6 +587,7 @@ export async function wipeEverywhere() {
         resetAll(); // same as "Delete all data": shows, movies, settings (TMDB key) on this device
         takeDirty(); // nothing queued may be pushed back up
         showBases.clear();
+        sendWhole.clear();
         forgetSynced();
         // So a STALE device pushing these back can't resurrect them here. Tagged with the wipe's
         // time: a device that has seen this wipe stamps its uploads with it, so its deliberate

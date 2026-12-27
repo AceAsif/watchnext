@@ -15,7 +15,7 @@ function notify(path, pending, type) {
   }
 }
 globalThis.__fs = {
-  docs, writes: [],
+  docs, writes: [], patches: [], // patches: [path, data] of every update(), to check what was sent
   remoteSet(path, data) { docs.set(path, clone(data)); notify(path, false, 'modified'); },
   remoteDelete(path) { docs.delete(path); notify(path, false, 'removed'); },
   failNextCommit: false,
@@ -53,17 +53,39 @@ export async function setDoc(ref, data, opts) {
   docs.set(ref.path, next);
   notify(ref.path, true, 'modified');
 }
+// deleteField(): a marker that clone() must keep, so it is a plain object with a unique tag.
+const DELETE = '__fakeDeleteField__';
+export const deleteField = () => ({ [DELETE]: true });
+const isDelete = (v) => !!v && typeof v === 'object' && v[DELETE] === true;
+// Like Firestore's update(): each key is a dotted field path; the value replaces that field only.
+function applyUpdate(data, patch) {
+  const out = clone(data);
+  for (const [path, value] of Object.entries(patch)) {
+    const parts = path.split('.');
+    let o = out;
+    for (const p of parts.slice(0, -1)) { if (!o[p] || typeof o[p] !== 'object') o[p] = {}; o = o[p]; }
+    const last = parts[parts.length - 1];
+    if (isDelete(value)) delete o[last]; else o[last] = clone(value);
+  }
+  return out;
+}
 export function writeBatch() {
   const ops = [];
   return {
     set: (ref, data) => ops.push(['set', ref.path, clone(data)]),
+    update: (ref, data) => ops.push(['update', ref.path, clone(data)]),
     delete: (ref) => ops.push(['delete', ref.path]),
     async commit() {
       if (globalThis.__fs.failNextCommit) { globalThis.__fs.failNextCommit = false; throw new Error('offline'); }
+      // All or nothing, like Firestore: an update of a missing document fails the whole batch.
+      for (const [op, path] of ops) if (op === 'update' && !docs.has(path)) throw new Error(`not-found: ${path}`);
       for (const [op, path, data] of ops) {
         globalThis.__fs.writes.push([op, path]);
-        if (op === 'set') docs.set(path, data); else docs.delete(path);
-        notify(path, true, op === 'set' ? 'modified' : 'removed');
+        if (op === 'update') globalThis.__fs.patches.push([path, data]);
+        if (op === 'set') docs.set(path, data);
+        else if (op === 'update') docs.set(path, applyUpdate(docs.get(path), data));
+        else docs.delete(path);
+        notify(path, true, op === 'delete' ? 'removed' : 'modified');
       }
     },
   };
