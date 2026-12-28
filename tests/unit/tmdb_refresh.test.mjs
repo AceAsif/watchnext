@@ -39,5 +39,12 @@ t('details for another show (a late answer after Fix TMDB match) or nothing: ign
   assert.equal(D.refreshTmdbFields('tmdb:77', null), false);
   assert.equal(D.refreshTmdbFields('tmdb:404', tv()), false);
 });
+t('a partial answer (no status or no episode count) never blanks the saved details', () => {
+  const before = D.getState().shows['tmdb:77'];
+  assert.equal(D.refreshTmdbFields('tmdb:77', { id: 77, name: 'Emily in Paris' }), false);
+  assert.equal(D.refreshTmdbFields('tmdb:77', tv({ number_of_episodes: null, seasons: [] })), false);
+  assert.equal(D.refreshTmdbFields('tmdb:77', tv({ status: null })), false);
+  assert.equal(D.getState().shows['tmdb:77'], before);
+});
 
 console.log(`\n${n} tmdb refresh tests passed`);

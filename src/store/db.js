@@ -929,6 +929,7 @@ export function applyTmdbDetails(id, details) {
 export function refreshTmdbFields(id, details) {
   const show = state.shows[id];
   if (!show || !details || details.id == null || details.id !== show.tmdbId) return false;
+  if (!details.status || !(details.number_of_episodes > 0)) return false; // a partial answer must never blank saved data
   const fresh = tmdbFields(details);
   if (Object.keys(fresh).every((k) => k === 'lastSynced' || sameValue(show[k] ?? null, fresh[k]))) return false;
   applyTmdbDetails(id, details);
