@@ -27,6 +27,7 @@ import {
   setShowProviders,
   deleteShow,
   applyTmdbDetails,
+  refreshTmdbFields,
   watchedCount,
   episodesLeft,
   hoursLeft,
@@ -543,7 +544,7 @@ export default function ShowDetail({ id, onBack }) {
     setTvd(null);
     if (!show || !show.tmdbId || !hasKey()) return undefined;
     let alive = true;
-    tvDetailsWithCredits(show.tmdbId).then((d) => alive && setTvd(d)).catch((e) => alive && setTvd({ error: e.message }));
+    tvDetailsWithCredits(show.tmdbId).then((d) => { if (!alive) return; setTvd(d); refreshTmdbFields(id, d); }).catch((e) => alive && setTvd({ error: e.message })); // also keeps status / episode count current
     return () => { alive = false; };
   }, [show && show.tmdbId]); // eslint-disable-line react-hooks/exhaustive-deps
 

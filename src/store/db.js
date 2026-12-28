@@ -19,6 +19,7 @@ import { cleanTombs, lostKeys, addTombs, liftPresent } from './movieTombsLogic.j
 import * as Activity from '../components/activityLogic.js';
 import { applyToShow as applyFirstDates } from '../components/firstDatesLogic.js';
 import { notifyError } from '../components/appDialogs.js';
+import { sameValue } from './liveShowMerge.js';
 
 // Simple localStorage-backed store with a subscribe API.
 // Single-user app, so no backend needed: everything lives in the browser.
@@ -919,6 +920,19 @@ export function applyTmdbDetails(id, details) {
     s.shows[id] = { ...show, ...tmdbFields(details) };
   });
   markShowDirty(id);
+}
+
+// The show page already downloads TMDB's /tv details (About, cast). Those also say whether the show
+// has ended, how many episodes it has, and what airs next: save them when one of them changed, so a
+// show TMDB now calls "Ended" stops saying "Returning Series" (before, only the first sync saved
+// them). Nothing changed = no write, no upload. Returns true when it saved.
+export function refreshTmdbFields(id, details) {
+  const show = state.shows[id];
+  if (!show || !details || details.id == null || details.id !== show.tmdbId) return false;
+  const fresh = tmdbFields(details);
+  if (Object.keys(fresh).every((k) => k === 'lastSynced' || sameValue(show[k] ?? null, fresh[k]))) return false;
+  applyTmdbDetails(id, details);
+  return true;
 }
 
 // ---------------------------------------------------------------------------
