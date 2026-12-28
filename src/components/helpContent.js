@@ -97,6 +97,15 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'mark-finished',
+        q: 'I watched the last episode but there is no “You finished” card. Why?',
+        a: [
+          'The card waits until TMDB says the show has ended. Sometimes TMDB still says it is airing after the final season.',
+          'If you know it has ended, open the show page and tap ⋯ → “Mark as finished”. The card appears, and the choice syncs to your other devices.',
+          'Wrong? Tap ⋯ → “Not finished after all”. If new episodes come out later, the show stops counting as finished on its own.',
+        ],
+      },
+      {
         id: 'dates',
         q: 'The watch dates are wrong. Can I fix them?',
         a: ['Yes. On the show page tap ⋯ → “Fix watch dates…” and choose the right dates.'],

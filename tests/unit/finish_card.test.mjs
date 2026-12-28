@@ -21,6 +21,18 @@ t('becomesFinished: only the action that crosses the line, never for running sho
   assert.equal(F.becomesFinished(show(), 1), false, 'already finished'); assert.equal(F.becomesFinished(s9, 0), false); assert.equal(F.becomesFinished(s9, -1), false);
   assert.equal(F.becomesFinished({ ...s9, status: 'Returning Series' }, 1), false); assert.equal(F.becomesFinished({ ...s9, totalEpisodes: 0 }, 1), false);
 });
+t('Mark as finished: a running show you watched fully counts once marked; offered only then; undo and new episodes un-finish it', () => {
+  const emily = show({ status: 'Returning Series' });
+  assert.equal(F.canMarkFinished(emily), true, 'offered: all watched, TMDB says airing');
+  assert.equal(F.canMarkFinished(show()), false, 'not offered: TMDB says ended');
+  assert.equal(F.canMarkFinished({ ...emily, watched: eps(9) }), false, 'not offered: an episode left');
+  const marked = { ...emily, markedFinished: '2026-12-27T10:00:00.000Z' };
+  assert.equal(F.isFinishedShow(marked), true);
+  assert.equal(F.canMarkFinished(marked), false, 'already marked');
+  assert.equal(F.isFinishedShow({ ...marked, markedFinished: null }), false, '"Not finished after all"');
+  assert.equal(F.isFinishedShow({ ...marked, totalEpisodes: 12 }), false, 'a new season added by TMDB un-finishes it');
+  assert.equal(F.becomesFinished({ ...marked, watched: eps(9) }, 1), true, 'marked earlier: the toast still comes on the last episode');
+});
 t('bulkMinutes: a minute with >= BATCH_MIN watches across shows, same rule as Stats', () => {
   const dump = { a: show({ watched: eps(BATCH_MIN, () => '2019-03-05T10:00:30.000Z') }), b: show({ watched: eps(BATCH_MIN - 1, () => '2019-03-06T10:00:30.000Z') }) };
   const b = F.bulkMinutes(dump); assert.equal(b.has('2019-03-05T10:00'), true); assert.equal(b.has('2019-03-06T10:00'), false);

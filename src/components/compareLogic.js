@@ -7,6 +7,8 @@
 //
 // "Loved" = rated 4★ or more, or a ♥ favourite show.
 
+import { isFinishedShow } from './finishCardLogic.js';
+
 export const FILE_KIND = 'watchnext-compare';
 export const FILE_VERSION = 1;
 export const LOVED_AT = 4;
@@ -28,11 +30,7 @@ export const showKey = (s) => (s.id ? `tv:${s.id}` : `tvn:${normName(s.n)}`);
 export const movieKey = (m) => (m.id ? `mv:${m.id}` : `mvn:${normName(m.n)}|${m.y || ''}`);
 
 const seen = (show) => Object.keys((show && show.watched) || {}).length;
-const ONGOING = new Set(['returning series', 'in production', 'planned', 'pilot']);
-const finished = (show) => {
-  const total = show && show.totalEpisodes;
-  return !!total && seen(show) >= total && !ONGOING.has(String(show.status || '').toLowerCase());
-};
+const finished = isFinishedShow; // same rule as the "You finished" card, incl. Mark as finished
 
 /** Your library → the compare file (a plain object; JSON.stringify it to save). */
 export function buildCompareFile(state, name, now = new Date()) {
