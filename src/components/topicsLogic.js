@@ -1,6 +1,7 @@
 // PURE: Discover → Topics (Finance, Geopolitics …). A topic is a few TMDB keywords, matched with OR.
 // Keyword ids were checked against TMDB on 27 Dec 2026 (each one's top titles looked on-topic).
-// Left out on purpose: "economics" (mostly anime), "politics" (talk shows, Star Wars), "war" (too broad).
+// Left out on purpose: "economics" (mostly anime), "politics" (talk shows, Star Wars), "war" (too broad),
+// "espionage" (action spy titles like Reacher; dropped by the owner, 28 Dec).
 // To add a topic: one more entry below.
 
 export const TOPICS = [
@@ -17,7 +18,7 @@ export const TOPICS = [
     name: 'Geopolitics',
     keywords: [
       [214608, 'geopolitics'], [222998, 'international relations'], [188712, 'diplomacy'], [4529, 'diplomat'],
-      [2106, 'cold war'], [5265, 'espionage'],
+      [2106, 'cold war'],
     ],
   },
 ];

@@ -102,7 +102,7 @@ await chip(p, 'Geopolitics'); await settle();
 await ok('no services: the "On my services" chip is hidden and no provider filter is sent', async () => {
   const chips = await p.evaluate(() => [...document.querySelectorAll('[data-testid=topics] button')].map((b) => b.textContent.trim()));
   assert.ok(!chips.includes('On my services')); assert.equal(log[0].q.with_watch_providers, undefined);
-  assert.equal(log[0].q.with_keywords, '214608|222998|188712|4529|2106|5265');
+  assert.equal(log[0].q.with_keywords, '214608|222998|188712|4529|2106');
 });
 await p.close();
 
