@@ -627,6 +627,7 @@ export function CsvCard({ onExport }) {
         <button type="button" className="sd-setbtn" onClick={() => onExport('episodes')}>{I.download} Episodes</button>
         <button type="button" className="sd-setbtn" onClick={() => onExport('shows')}>{I.download} Shows</button>
         <button type="button" className="sd-setbtn" onClick={() => onExport('movies')}>{I.download} Movies</button>
+        <button type="button" className="sd-setbtn" onClick={() => onExport('letterboxd')}>{I.download} For Letterboxd</button>
       </div>
       <div className="sd-setinfo">{I.info}<span>Episode rows carry both the stored UTC time and your local date, and flag bulk-imported history so you can filter it out.</span></div>
       <div className="sd-setnote">{I.lock}Your TMDB key is not included.</div>
