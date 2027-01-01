@@ -274,6 +274,14 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'pin',
+        q: 'How do I keep one show at the top of Up Next?',
+        a: [
+          'Open the show, tap ⋯, then “Pin to the top of Up Next”. It shows first in Continue watching, with a 📌. Only one show is pinned: pinning another one moves the pin.',
+          'Tap ⋯ → “Unpin from the top of Up Next” to undo it. The pin syncs with the show.',
+        ],
+      },
+      {
         id: 'notifications',
         q: 'Does WatchNext send notifications or reminders for new episodes?',
         a: [

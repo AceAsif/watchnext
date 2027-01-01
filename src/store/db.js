@@ -451,6 +451,20 @@ function setShowFinished__raw(id, on) {
   markShowDirty(id);
 }
 
+// ⋯ → Pin to the top of Up Next. Only one show is pinned: pinning one unpins the others.
+// A date when pinned, null when not (never deleted, like markedFinished, so the sign-in merge keeps it).
+function setShowPinned__raw(id, on) {
+  const changed = [];
+  update((s) => {
+    if (!s.shows[id]) return;
+    for (const [k, show] of Object.entries(s.shows)) {
+      const want = k === id && on ? new Date().toISOString() : null;
+      if (k === id || show.pinnedAt) { s.shows[k] = { ...show, pinnedAt: want }; changed.push(k); }
+    }
+  });
+  changed.forEach(markShowDirty);
+}
+
 // Watching something is the clearest sign you're back on a dropped show, so
 // marking an episode / a season, or logging a rewatch, resumes it (the show page
 // offers an Undo). Un-marking never resumes. Returns the patch to spread into
@@ -1429,6 +1443,7 @@ export const undoActivity = logged(undoActivity__raw, ([id]) => {
 });
 export const toggleFollow = logged(toggleFollow__raw, ([id], b, a) => (a.shows[id] && a.shows[id].followed ? 'Followed' : 'Unfollowed'));
 export const setShowDropped = logged(setShowDropped__raw, ([, d]) => (d ? 'Dropped the show' : 'Back to watching'));
+export const setShowPinned = logged(setShowPinned__raw, ([, on]) => (on ? 'Pinned to the top of Up Next' : 'Unpinned'));
 export const setShowFinished = logged(setShowFinished__raw, ([, on]) => (on ? 'Marked as finished' : 'Not finished after all'));
 export const setFavourite = logged(setFavourite__raw, ([, on]) => (on ? 'Added to favourites ♥' : 'Removed from favourites'));
 export const setShowRating = logged(setShowRating__raw, ([id], b, a) => (a.shows[id] && a.shows[id].rating ? `Rated ${a.shows[id].rating}★` : 'Removed your rating'));
