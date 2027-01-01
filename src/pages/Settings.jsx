@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Credits from '../components/Credits.jsx';
 import { findDuplicateMovies } from '../components/duplicateMoviesLogic.js';
+import { findDuplicateShows } from '../components/duplicateShowsLogic.js';
 import { groupMovies } from '../components/movieGroupsLogic.js';
 import { oldNames, allPatches, oldNamesIntro } from '../components/movieNamesLogic.js';
 import { useStore } from '../store/useStore.js';
@@ -44,6 +45,7 @@ import {
   LetterboxdCard,
   CleanupCard,
   DuplicatesCard,
+  DuplicateShowsCard,
   OldNamesCard,
   HiddenCard,
   ActivityCard,
@@ -150,6 +152,7 @@ export default function Settings({ onOpenHelp = () => {} }) {
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   const dups = useMemo(() => findDuplicateMovies(state.movies), [state.movies]);
+  const dupShows = useMemo(() => findDuplicateShows(state.shows, watchedCount), [state.shows]);
   const oldRows = useMemo(
     () => oldNames(groupMovies((state.movies || []).map((m, index) => ({ ...m, index })).filter((m) => (m.status || 'watched') === 'watched'))),
     [state.movies]
@@ -341,6 +344,7 @@ export default function Settings({ onOpenHelp = () => {} }) {
         />
         <LetterboxdCard st={lb.st} fileRef={lbRef} onChoose={() => lbRef.current.click()} onFiles={lb.onFiles} onStart={lb.start} onStop={lb.stop} onReset={lb.reset} />
         <CleanupCard rows={orphans} onAskDelete={(id) => setConfirm({ type: 'show', id })} />
+        <DuplicateShowsCard groups={dupShows} onAskDelete={(id) => setConfirm({ type: 'show', id })} />
         <DuplicatesCard groups={dups.groups} titles={dups.titles} extra={dups.extra} />
         <OldNamesCard rows={oldRows} intro={oldNamesIntro(oldRows)} onUpdate={useNewestNames} />
         <HiddenCard rows={hiddenList(state.hidden)} onShowAgain={(e) => setDiscoverHidden(e, false)} />

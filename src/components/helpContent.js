@@ -129,6 +129,11 @@ export const HELP_SECTIONS = [
         a: ['It is probably matched to the wrong show on TMDB. On the show page tap ⋯ → “Fix TMDB match” and pick the right one.'],
       },
       {
+        id: 'duplicate-shows',
+        q: 'A show is in my library twice.',
+        a: ['Settings → “Duplicate shows” lists shows saved more than once (same TMDB show, or the same name). The copy with the most watched episodes is on top: keep it and tap “Delete” on the extra copy.'],
+      },
+      {
         id: 'people',
         q: 'Can I follow an actor or director?',
         a: [

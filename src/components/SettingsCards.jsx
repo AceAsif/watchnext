@@ -292,6 +292,32 @@ export function CleanupCard({ rows, onAskDelete }) {
   );
 }
 
+// Shows saved twice (duplicateShowsLogic.js), most watched copy first. Hidden when there are none.
+export function DuplicateShowsCard({ groups, onAskDelete }) {
+  if (!groups.length) return null;
+  return (
+    <SetCard icon={I.broom} label="Cleanup" title="Duplicate shows" pill={<Pill tone="amber">{groups.length} {groups.length === 1 ? 'show' : 'shows'}</Pill>} id="duplicate-shows">
+      <p className="sd-setp">These shows are saved more than once. Keep the copy with your watched episodes (the top one) and delete the extra one.</p>
+      <ul className="sd-orphs" data-testid="dup-shows">
+        {groups.flatMap((g) => g.map(([id, show, seen], i) => (
+          <li key={id}>
+            <ShowThumb show={show} />
+            <div className="who">
+              <div className="nm" title={show.name}>{show.name}</div>
+              <div className={'mt' + (seen ? '' : ' none')}>{orphanMeta(seen)}{i === 0 ? ' · keep this one' : ''}</div>
+            </div>
+            {i > 0 && (
+              <button type="button" className="sd-setbtn danger" aria-label={`Delete this copy of ${show.name}`} onClick={() => onAskDelete(id)}>
+                {I.trash} Delete
+              </button>
+            )}
+          </li>
+        )))}
+      </ul>
+    </SetCard>
+  );
+}
+
 // Movies that appear more than once (read-only: you remove copies yourself in Movies). Hidden when there are none.
 // groups: findDuplicateMovies(...).groups
 const DUP_FIRST = 8;
