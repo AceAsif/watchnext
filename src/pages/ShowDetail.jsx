@@ -15,6 +15,7 @@ import {
   toggleFollow,
   setShowDropped,
   setShowFinished,
+  setShowSnoozed,
   setWatchDates,
   restoreWatchDates,
   setShowRating,
@@ -63,6 +64,7 @@ import { stampForDay, fixedToast, watchedList } from '../components/watchDatesLo
 import { normalizeProviders, needsCheck } from '../components/servicesLogic.js';
 import WatchLinks from '../components/WatchLinks.jsx';
 import { isFinishedShow, becomesFinished, canMarkFinished } from '../components/finishCardLogic.js';
+import { isSnoozed, snoozeDate } from '../components/snoozeLogic.js';
 import { looksLikeAnime, altTitles, summaryLine } from '../components/animeLogic.js';
 import { Bar, Chevron, Sheet } from '../components/ui.jsx';
 import { useSpoilerShield, isShielded, epTitle } from '../components/spoilerShield.js';
@@ -1075,6 +1077,17 @@ export default function ShowDetail({ id, onBack }) {
               {show.dropped === true ? 'Resume watching' : 'Drop this show'}
             </span>
           </button>
+          {show.followed && show.dropped !== true && (
+            <button
+              className="sd-row sd-sep"
+              data-testid="snooze-row"
+              onClick={() => { setShowSnoozed(id, isSnoozed(show, today) ? null : snoozeDate(today)); setSheet(null); }}
+            >
+              <span style={{ flexGrow: 1, color: 'var(--sd-text-2)' }}>
+                {isSnoozed(show, today) ? `Unsnooze (hidden from Up Next until ${fmtDate(show.snoozeUntil)})` : 'Snooze for 2 weeks (hide from Up Next)'}
+              </span>
+            </button>
+          )}
           {(show.markedFinished || canMarkFinished(show)) && (
             <button
               className="sd-row sd-sep"

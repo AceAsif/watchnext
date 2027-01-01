@@ -451,6 +451,16 @@ function setShowFinished__raw(id, on) {
   markShowDirty(id);
 }
 
+// ⋯ → Snooze for 2 weeks (snoozeLogic.js): a day, or null (never deleted, like markedFinished).
+function setShowSnoozed__raw(id, until) {
+  update((s) => {
+    const show = s.shows[id];
+    if (!show) return;
+    s.shows[id] = { ...show, snoozeUntil: until || null };
+  });
+  markShowDirty(id);
+}
+
 // Watching something is the clearest sign you're back on a dropped show, so
 // marking an episode / a season, or logging a rewatch, resumes it (the show page
 // offers an Undo). Un-marking never resumes. Returns the patch to spread into
@@ -1429,6 +1439,7 @@ export const undoActivity = logged(undoActivity__raw, ([id]) => {
 });
 export const toggleFollow = logged(toggleFollow__raw, ([id], b, a) => (a.shows[id] && a.shows[id].followed ? 'Followed' : 'Unfollowed'));
 export const setShowDropped = logged(setShowDropped__raw, ([, d]) => (d ? 'Dropped the show' : 'Back to watching'));
+export const setShowSnoozed = logged(setShowSnoozed__raw, ([, until]) => (until ? 'Snoozed for 2 weeks' : 'Back in Up Next'));
 export const setShowFinished = logged(setShowFinished__raw, ([, on]) => (on ? 'Marked as finished' : 'Not finished after all'));
 export const setFavourite = logged(setFavourite__raw, ([, on]) => (on ? 'Added to favourites ♥' : 'Removed from favourites'));
 export const setShowRating = logged(setShowRating__raw, ([id], b, a) => (a.shows[id] && a.shows[id].rating ? `Rated ${a.shows[id].rating}★` : 'Removed your rating'));
