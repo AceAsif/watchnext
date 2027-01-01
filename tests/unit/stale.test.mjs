@@ -36,4 +36,10 @@ t('max 3 rows and a bad date gives nothing', () => {
   assert.deepEqual(L.staleShows(cont, 'bad', lw), []);
 });
 
+t('Keep drops old Keep entries (60+ days) and bad ones, keeps recent ones', () => {
+  localStorage.setItem(L.KEPT_KEY, JSON.stringify({ old: '2026-10-01', recent: '2026-12-20', bad: 'x' }));
+  assert.deepEqual(L.keepShow('new', '2027-01-01'), { recent: '2026-12-20', new: '2027-01-01' });
+  assert.deepEqual(L.readKept(), { recent: '2026-12-20', new: '2027-01-01' });
+});
+
 console.log(`\n${n} stale tests passed`);

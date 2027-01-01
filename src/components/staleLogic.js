@@ -36,6 +36,8 @@ export function readKept() {
 
 export function keepShow(id, today) {
   const kept = readKept();
+  // A Keep older than STALE_DAYS no longer hides anything: drop it so the list doesn't only grow.
+  for (const [k, day] of Object.entries(kept)) if (!isDay(day) || dayNum(today) - dayNum(day) >= STALE_DAYS) delete kept[k];
   kept[id] = today;
   try { localStorage.setItem(KEPT_KEY, JSON.stringify(kept)); } catch { /* storage full or blocked: it shows again next time */ }
   return kept;
