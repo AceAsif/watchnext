@@ -165,11 +165,37 @@ export function movieRows(state) {
     .sort((a, b) => String(a[3]).localeCompare(String(b[3])) || String(a[1]).localeCompare(String(b[1])));
 }
 
+// ------------------------------------------------------------------ Letterboxd
+// The column names Letterboxd's "Import your data" page reads (tmdbID makes the match exact).
+// One row per watched viewing; a later viewing of the same film is a Rewatch. Ratings are kept
+// only when they fit Letterboxd's 0.5–5 half-star scale. Planned films are left out.
+const LETTERBOXD_COLUMNS = [
+  { h: 'tmdbID' }, { h: 'Title', text: true }, { h: 'Year' }, { h: 'WatchedDate' }, { h: 'Rating' },
+  { h: 'Rewatch' }, { h: 'Review', text: true },
+];
+
+export function letterboxdRows(state) {
+  const list = (Array.isArray(state && state.movies) ? state.movies : [])
+    .filter((m) => m && typeof m === 'object' && m.status === 'watched' && m.name)
+    .slice()
+    .sort((a, b) => String(a.watchedAt || '').localeCompare(String(b.watchedAt || '')));
+  const seen = new Set();
+  return list.map((m) => {
+    const key = m.tmdbId != null ? 'id:' + m.tmdbId : 'name:' + String(m.name).toLowerCase();
+    const rewatch = seen.has(key);
+    seen.add(key);
+    const r = Number(m.rating);
+    const rating = r >= 0.5 && r <= 5 && Number.isInteger(r * 2) ? r : '';
+    return [m.tmdbId != null ? m.tmdbId : '', m.name, m.year || '', localDate(m.watchedAt), rating, rewatch ? 'Yes' : 'No', m.note || ''];
+  });
+}
+
 // ------------------------------------------------------------------ one call
 export const CSV_KINDS = {
   episodes: { columns: EPISODE_COLUMNS, rows: episodeRows, noun: ['episode', 'episodes'] },
   shows: { columns: SHOW_COLUMNS, rows: showRows, noun: ['show', 'shows'] },
   movies: { columns: MOVIE_COLUMNS, rows: movieRows, noun: ['movie', 'movies'] },
+  letterboxd: { columns: LETTERBOXD_COLUMNS, rows: letterboxdRows, noun: ['film for Letterboxd', 'films for Letterboxd'], noBom: true },
 };
 
 // → { text, count, fileName } for 'episodes' | 'shows' | 'movies'
@@ -177,7 +203,8 @@ export function buildCsv(kind, state, isoDate) {
   const k = CSV_KINDS[kind];
   if (!k) throw new Error('Unknown export: ' + kind);
   const rows = k.rows(state);
-  return { text: toCsv(k.columns, rows), count: rows.length, fileName: csvFileName(kind, isoDate) };
+  const text = toCsv(k.columns, rows);
+  return { text: k.noBom ? text.replace(BOM, '') : text, count: rows.length, fileName: csvFileName(kind, isoDate) };
 }
 
 export function csvDoneText(kind, count) {

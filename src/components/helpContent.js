@@ -449,6 +449,14 @@ export const HELP_SECTIONS = [
         q: 'Can I get my data into Excel or Power BI?',
         a: ['Yes. Settings → Export for Power BI downloads CSV files: one for your episodes, one for your shows and one for your movies.'],
       },
+      {
+        id: 'letterboxd-export',
+        q: 'Can I send my films to Letterboxd?',
+        a: [
+          'Yes. Settings → Export for Power BI → “For Letterboxd” saves a CSV file. On letterboxd.com go to Settings → Import & Export → “Import your data” and choose that file.',
+          'Each viewing is one row with its date and rating; a second viewing of a film is marked as a rewatch. Films on your Watchlist are not included.',
+        ],
+      },
     ],
   },
   {
