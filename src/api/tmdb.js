@@ -14,15 +14,26 @@ export function hasKey() {
   return !!apiKey();
 }
 
-async function get(path, params = {}) {
+export const MAX_RETRIES = 3;
+
+// How long to wait before try number `tries` + 1 after "429 Too Many Requests": TMDB's
+// Retry-After seconds when it sends one, else 1.5 s, 3 s, 6 s. Never more than 10 s.
+export function backoffMs(tries, retryAfter) {
+  const secs = Number(retryAfter);
+  const ms = retryAfter != null && retryAfter !== '' && Number.isFinite(secs) && secs >= 0 ? secs * 1000 : 1500 * 2 ** tries;
+  return Math.min(ms, 10000);
+}
+
+async function get(path, params = {}, tries = 0) {
   const key = apiKey();
   if (!key) throw new Error('No TMDB API key set. Add one in Settings.');
   const q = new URLSearchParams({ api_key: key, ...params });
   const res = await fetch(`${BASE}${path}?${q}`);
   if (res.status === 429) {
-    // basic backoff on rate limit
-    await new Promise((r) => setTimeout(r, 1500));
-    return get(path, params);
+    // Rate limited: wait and try again, but give up after MAX_RETRIES so a call can't hang forever.
+    if (tries >= MAX_RETRIES) throw new Error('TMDB is busy right now. Try again in a minute.');
+    await new Promise((r) => setTimeout(r, backoffMs(tries, res.headers && res.headers.get && res.headers.get('Retry-After'))));
+    return get(path, params, tries + 1);
   }
   if (!res.ok) throw new Error(`TMDB ${res.status} on ${path}`);
   return res.json();
