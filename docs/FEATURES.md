@@ -36,7 +36,7 @@ Plan items that turned out to be built already, or covered by another feature:
 - 18 (Season premiere list): skipped: covered by On the way, and by the Clean up / Duplicates cards
 - 20 (Library health report): skipped: covered by On the way, and by the Clean up / Duplicates cards
 
-## Built, PR open (6)
+## Built, PR open (7)
 
 Built and tested, waiting for review. Nothing here is merged.
 
@@ -48,8 +48,9 @@ Built and tested, waiting for review. Nothing here is merged.
 | #29 | Limit TMDB retries on too many requests | 47 | 2027-01-01 |
 | #30 | Add Copy app info button for bug reports | 49 | 2027-01-01 |
 | #31 | Add a catch-up plan to the show page | 21 | 2027-01-01 |
+| #34 | Snooze a show for 2 weeks | 42 | 2027-01-02 |
 
-## Remaining planned (38)
+## Remaining planned (37)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -84,7 +85,6 @@ Built and tested, waiting for review. Nothing here is merged.
 | 39 | Episode reaction card | A share image for one episode | S | - |
 | 40 | Anime countdown | Time to the next episode of airing anime | S | AniList calls |
 | 41 | Pin a show | Keep one show at the top of Continue watching | S | - |
-| 42 | Snooze a show | Hide it from Up Next for 2 weeks | S | - |
 | 43 | Film order helper | Watch order for a franchise | S | - |
 | 44 | Share code for Compare | A link instead of a file | M | Needs a Firestore rules change |
 | 45 | Why recommended | Discover says why it picked a title | S | - |
