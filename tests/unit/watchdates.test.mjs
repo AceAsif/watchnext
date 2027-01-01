@@ -47,11 +47,11 @@ t('markSeason WITHOUT a date is unchanged: stamped now, no fixedAt', () => {
 });
 t('markSeason WITH a date stamps the chosen date and remembers it was hand-set; already-watched episodes keep their own date', () => {
   D.markSeason('tmdb:2', 1, [...eps, { episode_number: 4, runtime: 30 }, { episode_number: 5, runtime: 30 }], true, '2023-05-05T02:00:00.000Z');
-  assert.equal(show('tmdb:2').watched['1x1'].at.slice(0, 4), '2026', 'already marked: untouched'); assert.ok(!('fixedAt' in show('tmdb:2').watched['1x1']));
+  assert.equal(show('tmdb:2').watched['1x1'].at.slice(0, 4), String(new Date().getUTCFullYear()), 'already marked: untouched');   // stamped this year by the test above assert.ok(!('fixedAt' in show('tmdb:2').watched['1x1']));
   for (const k of ['1x4', '1x5']) { const w = show('tmdb:2').watched[k]; assert.equal(w.at, '2023-05-05T02:00:00.000Z'); assert.match(w.fixedAt, /^\d{4}/); }
 });
 t('markSeason ignores a junk date (falls back to now); un-marking ignores the date and removes the episodes', () => {
-  D.markSeason('tmdb:2', 2, [{ episode_number: 1, runtime: 30 }], true, 'junk'); assert.equal(show('tmdb:2').watched['2x1'].at.slice(0, 4), '2026'); assert.ok(!('fixedAt' in show('tmdb:2').watched['2x1']));
+  D.markSeason('tmdb:2', 2, [{ episode_number: 1, runtime: 30 }], true, 'junk'); assert.equal(show('tmdb:2').watched['2x1'].at.slice(0, 4), String(new Date().getUTCFullYear())); assert.ok(!('fixedAt' in show('tmdb:2').watched['2x1']));
   D.markSeason('tmdb:2', 2, [{ episode_number: 1 }], false, '2023-05-05T02:00:00.000Z'); assert.ok(!('2x1' in show('tmdb:2').watched));
 });
 t('a dropped show is still resumed when a season is marked with a past date', () => {
