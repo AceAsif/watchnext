@@ -125,6 +125,14 @@ await ok('progress line: watched of total, and what is left', async () => {
   const t = await pageText(p);
   assert.match(t, new RegExp(`${watchedOf('rw13')} of 49 watched`)); assert.match(t, new RegExp(`${49 - watchedOf('rw13')} left`));
 });
+await ok('catch-up plan: a date 10 days out gives episodes a day', async () => {
+  const by = await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 10); return d.toLocaleDateString('en-CA'); });
+  await p.$eval('[data-testid="catch-up"] input', (el, v) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, by);
+  const t = await p.$eval('[data-testid="catch-up-text"]', (el) => el.textContent);
+  assert.match(t, new RegExp(`^${Math.ceil((49 - watchedOf('rw13')) / 10)} episodes? a day for 10 days`));
+});
 await ok('the next button offers S03·E01 (seasons 1–2 done)', async () => { assert.match(await pageText(p), /Mark S03·E01 watched/); });
 await ok('season heads show watched/total; the first unfinished season is open', async () => {
   const heads = await p.evaluate(() => [...document.querySelectorAll('.sd-season-head')].map((h) => h.innerText.replace(/\s+/g, ' ').trim()));

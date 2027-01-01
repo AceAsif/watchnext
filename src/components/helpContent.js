@@ -250,6 +250,11 @@ export const HELP_SECTIONS = [
         a: ['Watchlist → Queue shows the total time to finish it at your usual pace. Sort by “Quickest first” to find short ones.'],
       },
       {
+        id: 'catch-up-plan',
+        q: 'How many episodes a day to finish a show by a date?',
+        a: ['On the show page, under the progress bar, pick a day in “Catch-up plan: finish by”. It shows how many episodes a day you need, and about how many minutes. The date is not saved.'],
+      },
+      {
         id: 'calendar',
         q: 'Can I put new episodes in my phone’s calendar?',
         a: [
