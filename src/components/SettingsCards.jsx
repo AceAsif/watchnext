@@ -587,7 +587,7 @@ export function BackupNudge({ copy, onBackup, onLater }) {
   );
 }
 
-export function BackupCard({ onDownload, onRestore, restoreRef, onRestoreFile, lastLine, datesRef, onDatesFile }) {
+export function BackupCard({ onDownload, onRestore, restoreRef, onRestoreFile, lastLine, datesRef, onDatesFile, storage }) {
   return (
     <SetCard icon={I.drive} label="Your data" title="Backup">
       <p className="sd-setp">
@@ -595,6 +595,7 @@ export function BackupCard({ onDownload, onRestore, restoreRef, onRestoreFile, l
         of episodes. A backup file can be restored here, on any device.
       </p>
       {lastLine ? <p className="sd-lastbk sd-mono" data-testid="last-backup">{lastLine}</p> : null}
+      {storage ? <p className={'sd-setp sd-storage' + (storage.nearly ? ' nearly' : '')} data-testid="storage-use">{storage.text}</p> : null}
       <div className="sd-setacts">
         <button type="button" className="sd-setbtn" onClick={onDownload}>{I.download} Download backup</button>
         <input ref={restoreRef} type="file" accept="application/json" onChange={onRestoreFile} style={{ display: 'none' }} aria-label="Backup file to restore" />

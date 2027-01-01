@@ -2124,7 +2124,7 @@ button.sd-coll-prow { cursor: pointer; }
 .sd-cmppage { display: flex; flex-direction: column; gap: 12px; }
 .sd-cmppage .sd-title { margin: 0; }
 .sd-cmp-msg { margin: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--teal); color: var(--text); font-size: 14px; line-height: 1.45; background: var(--bg-raise); }
-.sd-cmp-msg.err { border-color: var(--red, #e5484d); }
+.sd-cmp-msg.err { border-color: var(--red); }
 .sd-cmp-p { margin: 6px 0 10px; font-size: 14px; line-height: 1.5; color: var(--text-dim); }
 .sd-cmp-shareRow { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .sd-cmp-name { display: flex; flex-direction: column; gap: 6px; flex: 1 1 180px; min-width: 0; }
@@ -2139,7 +2139,7 @@ button.sd-coll-prow { cursor: pointer; }
 .sd-cmp-match .big { font-family: var(--font-display); font-size: 44px; font-weight: 800; line-height: 1; color: var(--amber); }
 .sd-cmp-match .lab { font-size: 14px; color: var(--text); }
 .sd-cmp-remove { align-self: flex-start; height: 44px; padding: 0; font-size: 13px; color: var(--text-dim); }
-.sd-cmp-remove.danger { color: var(--red, #e5484d); }
+.sd-cmp-remove.danger { color: var(--red); }
 .sd-cmp-tabs button { flex: 1 1 auto; }
 .sd-cmp-list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .sd-cmp-row { display: flex; align-items: center; gap: 10px; padding-right: 12px; }
@@ -2234,3 +2234,6 @@ button.sd-cmp-main:focus-visible { outline: 2px solid var(--amber); outline-offs
 .sd-otd-row:disabled { cursor: default; color: var(--text); }
 .sd-otd-when { flex: none; font-size: 12px; color: var(--amber); min-width: 88px; }
 .sd-otd-what { min-width: 0; overflow-wrap: anywhere; }
+/* Settings → Backup: storage used */
+.sd-storage { font-size: 13px; color: var(--text-dim); }
+.sd-storage.nearly { color: var(--red); }

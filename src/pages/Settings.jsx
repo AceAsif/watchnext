@@ -21,6 +21,7 @@ import {
 import { localISODate } from '../components/showLogic.js';
 import { useLetterboxd } from '../components/useLetterboxd.js';
 import { buildCsv, csvDoneText } from '../components/csvExport.js';
+import { storageUse, storageLine } from '../components/storageLogic.js';
 import {
   keyStatus,
   backupState,
@@ -344,7 +345,7 @@ export default function Settings({ onOpenHelp = () => {} }) {
         <OldNamesCard rows={oldRows} intro={oldNamesIntro(oldRows)} onUpdate={useNewestNames} />
         <HiddenCard rows={hiddenList(state.hidden)} onShowAgain={(e) => setDiscoverHidden(e, false)} />
         <ActivityCard log={activity} state={state} onUndo={undoEntry} />
-        <BackupCard lastLine={lastBackupLine(bk, new Date())} onDownload={exportBackup} onRestore={() => restoreRef.current.click()} restoreRef={restoreRef} onRestoreFile={onRestoreFile} datesRef={datesRef} onDatesFile={onDatesFile} />
+        <BackupCard storage={storageLine(storageUse(window.localStorage))} lastLine={lastBackupLine(bk, new Date())} onDownload={exportBackup} onRestore={() => restoreRef.current.click()} restoreRef={restoreRef} onRestoreFile={onRestoreFile} datesRef={datesRef} onDatesFile={onDatesFile} />
         <CsvCard onExport={exportCsv} />
         <DangerCard signedIn={signedIn} onAsk={() => setConfirm({ type: 'all' })} onAskEverywhere={() => setConfirm({ type: 'everywhere' })} />
         <Credits />

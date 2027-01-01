@@ -445,6 +445,14 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'storage-use',
+        q: 'How much space does WatchNext use on this device?',
+        a: [
+          'Settings → Backup shows it: your library, and the caches and settings kept only on this device. A browser allows about 5 MB per site.',
+          'When it says “Nearly full”, download a backup. Never clear the site’s data in the browser: that erases this device’s library.',
+        ],
+      },
+      {
         id: 'csv',
         q: 'Can I get my data into Excel or Power BI?',
         a: ['Yes. Settings → Export for Power BI downloads CSV files: one for your episodes, one for your shows and one for your movies.'],
