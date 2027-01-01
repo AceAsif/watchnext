@@ -311,6 +311,14 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'time-of-day',
+        q: 'What is “By time of day” in Habits?',
+        a: [
+          'Stats → Habits shows when you watch: morning, afternoon, evening, night or late night, on this device’s clock. It follows the year picker above it.',
+          'Bulk-marked batches (imports, “mark season watched”) are left out, because their time is when you marked them, not when you watched.',
+        ],
+      },
+      {
         id: 'binges-genres',
         q: 'What are Biggest binges and Genres over time?',
         a: [

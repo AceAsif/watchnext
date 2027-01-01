@@ -527,6 +527,13 @@ export default function Stats({ onOpenNotes, onOpenCompare, startTab = 'Overview
         )}
       </Section>
 
+      {habits.timeRows.some((r) => r.value > 0) && (
+        <Section title="By time of day" className="a-tod">
+          <BarList rows={habits.timeRows} ariaLabel={`Watches by time of day, ${scopeLabel}`} />
+          <Note>On this device’s clock. Bulk-marked batches are left out: their time is when you imported.</Note>
+        </Section>
+      )}
+
       <div className="a-tiles">
         <div className="sd-tiles">
           <StatTile statKey="busiest" value={(habits.busiest ? habits.busiest.count : 0).toLocaleString()} label={busiestLabel} />

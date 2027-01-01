@@ -65,6 +65,7 @@ export function computeHabits(events, year) {
   const seenBatchMinute = new Set();
   let batchMinutes = 0; // how many batches we collapsed
   let batchWatches = 0; // how many raw watches those batches represented
+  const bands = TIME_BANDS.map(() => 0); // separately-timed watches only: a bulk batch's time is the import time
 
   for (const e of evs) {
     allDays.add(e.day);
@@ -81,6 +82,8 @@ export function computeHabits(events, year) {
       realDays.add(e.day);
       set.add(e.ts);
       dow[e.wd] += 1;
+      const b = timeBand(e.ts);
+      if (b >= 0) bands[b] += 1;
     }
   }
 
@@ -93,7 +96,26 @@ export function computeHabits(events, year) {
 // Display Mon-first; DOW/dow are indexed Sun..Sat.
   const dowRows = [1, 2, 3, 4, 5, 6, 0].map((i) => ({ label: DOW[i], value: dow[i] }));
 
-  return { dowRows, busiest, activeDays: realDays.size, bulkOnlyDays: allDays.size - realDays.size, batchMinutes, batchWatches };
+  const timeRows = TIME_BANDS.map((t, i) => ({ label: t.label, value: bands[i] }));
+  return { dowRows, timeRows, busiest, activeDays: realDays.size, bulkOnlyDays: allDays.size - realDays.size, batchMinutes, batchWatches };
+}
+
+// Time of day on THIS device's clock (Hobart for Asif). `from` is the first hour of the band.
+export const TIME_BANDS = [
+  { label: 'Morning (5am–12pm)', from: 5 },
+  { label: 'Afternoon (12–5pm)', from: 12 },
+  { label: 'Evening (5–9pm)', from: 17 },
+  { label: 'Night (9pm–12am)', from: 21 },
+  { label: 'Late night (12–5am)', from: 0 },
+];
+
+// The TIME_BANDS index of a timestamp, or -1 for a date with no time or a bad value.
+export function timeBand(ts) {
+  if (typeof ts !== 'string' || !/T\d{2}:\d{2}/.test(ts)) return -1;
+  const d = new Date(ts);
+  if (isNaN(d)) return -1;
+  const h = d.getHours();
+  return h < 5 ? 4 : h < 12 ? 0 : h < 17 ? 1 : h < 21 ? 2 : 3;
 }
 
 // Busiest month for a single year, de-skewed the same way (a bulk batch counts
