@@ -461,6 +461,14 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'copy-app-info',
+        q: 'How do I report a problem?',
+        a: [
+          'Settings → Help & FAQ → “Copy app info”, then paste it into your message. It copies counts, the browser and the storage use.',
+          'It has no show names, notes, emails or keys, and nothing is sent anywhere.',
+        ],
+      },
+      {
         id: 'csv',
         q: 'Can I get my data into Excel or Power BI?',
         a: ['Yes. Settings → Export for Power BI downloads CSV files: one for your episodes, one for your shows and one for your movies.'],

@@ -22,6 +22,7 @@ import { localISODate } from '../components/showLogic.js';
 import { useLetterboxd } from '../components/useLetterboxd.js';
 import { buildCsv, csvDoneText } from '../components/csvExport.js';
 import { storageUse, storageLine } from '../components/storageLogic.js';
+import { diagnosticsText } from '../components/diagnosticsLogic.js';
 import {
   keyStatus,
   backupState,
@@ -324,7 +325,12 @@ export default function Settings({ onOpenHelp = () => {} }) {
       {nudge.show && <BackupNudge copy={nudgeCopy(nudge)} onBackup={exportBackup} onLater={remindLater} />}
 
       <div className="sd-set">
-        <HelpCard onOpen={onOpenHelp} />
+        <HelpCard onOpen={onOpenHelp} onCopyInfo={async () => {
+          const text = diagnosticsText({ state: getState(), signedIn, storage: storageUse(window.localStorage), userAgent: navigator.userAgent,
+            online: navigator.onLine, now: new Date(), standalone: window.matchMedia && window.matchMedia('(display-mode: standalone)').matches });
+          try { await navigator.clipboard.writeText(text); say('Copied the app info. Paste it into your message.'); }
+          catch { say('Could not copy here. Try again on the computer.', 'err'); }
+        }} />
         <SyncCard available={cloudOn} user={cloudUser} busy={cloudBusy} onSignIn={handleSignIn} onSignOut={handleSignOut} backupOnSignOut={backupOnOut} onToggleBackup={toggleSignOutBackup} />
         <KeyCard status={keyStatus(savedKey, key)} value={key} onChange={setKey} onSave={saveKey} />
         <RegionCard region={svc.region} onChange={(r) => setServicesPrefs({ region: r })} />
