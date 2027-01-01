@@ -49,7 +49,7 @@ import { PLATFORMS, platformById } from '../components/PlatformPicker.jsx';
 import CastCrew from '../components/CastCrew.jsx';
 import { NoteSheet } from '../components/NoteEditor.jsx';
 import { reactionById } from '../store/notes.js';
-import { ratingOf } from '../store/epRatings.js';
+import { ratingOf, seasonScore } from '../store/epRatings.js';
 import { starLabel } from '../components/starsLogic.js';
 import EpisodeRatings from '../components/EpisodeRatings.jsx';
 import Stars from '../components/Stars.jsx';
@@ -120,6 +120,7 @@ function Season({ id, show, season, info, isCurrent, next, onResumed, onAdded, o
   const [open, setOpen] = useState(isCurrent);
   // IMDb score per episode (one OMDb lookup for the season, only once it is opened).
   const epScores = useEpisodeScores(imdbId, season.n, open);
+  const score = seasonScore(show.epRatings, season.n);   // your own average for this season
   const bestEp = bestEpisode(epScores);
   const [err, setErr] = useState(null);
   const [expandDone, setExpandDone] = useState(false);
@@ -184,6 +185,11 @@ function Season({ id, show, season, info, isCurrent, next, onResumed, onAdded, o
             <span style={{ flexGrow: 1, display: 'flex' }}>
               <Bar value={pct} color={barColor} height={4} />
             </span>
+            {score && (
+              <span className="sd-mono sd-season-score" title={`Your average: ${score.avg} from ${score.n} rated episode${score.n === 1 ? '' : 's'}`}>
+                ★{score.avg.toFixed(1)}
+              </span>
+            )}
             <span
               className="sd-mono"
               style={{ width: 44, textAlign: 'right', fontSize: 12, color: done ? 'var(--teal)' : 'var(--text-dim)' }}

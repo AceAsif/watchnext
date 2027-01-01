@@ -2243,3 +2243,6 @@ button.sd-cmp-main:focus-visible { outline: 2px solid var(--amber); outline-offs
 .sd-stale-name { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center;
   background: none; border: 0; padding: 0; color: var(--text); text-align: left; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .sd-stale-name small { color: var(--text-dim); font-size: 13px; }
+
+/* Show page: your average rating per season */
+.sd-season-score { font-size: 12px; color: var(--amber); margin-left: 8px; white-space: nowrap; }
