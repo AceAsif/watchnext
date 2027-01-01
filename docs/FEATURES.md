@@ -36,7 +36,7 @@ Plan items that turned out to be built already, or covered by another feature:
 - 18 (Season premiere list): skipped: covered by On the way, and by the Clean up / Duplicates cards
 - 20 (Library health report): skipped: covered by On the way, and by the Clean up / Duplicates cards
 
-## Built, PR open (6)
+## Built, PR open (7)
 
 Built and tested, waiting for review. Nothing here is merged.
 
@@ -48,8 +48,9 @@ Built and tested, waiting for review. Nothing here is merged.
 | #29 | Limit TMDB retries on too many requests | 47 | 2027-01-01 |
 | #30 | Add Copy app info button for bug reports | 49 | 2027-01-01 |
 | #31 | Add a catch-up plan to the show page | 21 | 2027-01-01 |
+| #36 | Pick why you dropped a show, shown in Stats | 23 | 2027-01-02 |
 
-## Remaining planned (38)
+## Remaining planned (37)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -66,7 +67,6 @@ Built and tested, waiting for review. Nothing here is merged.
 | 16 | Accessibility pass | Screen-reader labels, focus order and contrast across all pages | M | - |
 | 17 | Push for new episodes | GitHub Actions hourly job + Firebase Cloud Messaging (planned 29 Oct) | L | **Backend-like job, FCM setup, service account secret** |
 | 19 | Friend compare v2 | Watch-together list: shows you both have on the watchlist | S | none (file swap) |
-| 23 | Drop reasons | Pick why you dropped a show; shown in Stats | S | - |
 | 24 | Watched with | Tag who you watched with; a "shows with Mum" list | M | - |
 | 25 | More imports | Import Trakt and Simkl export files | M | none (files) |
 | 26 | Trakt export | Export in Trakt's file format | S | - |
