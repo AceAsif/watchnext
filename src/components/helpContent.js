@@ -274,6 +274,14 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'rewatch-ideas',
+        q: 'What is “Worth a rewatch” on Up Next?',
+        a: [
+          'Up to 3 shows you loved (rated 4.5★ or more, or marked ♥) that you last watched 3 or more years ago. Tap one to open it and start a rewatch from its page.',
+          'Dropped shows and shows you are rewatching now are left out. It is hidden when there are none.',
+        ],
+      },
+      {
         id: 'notifications',
         q: 'Does WatchNext send notifications or reminders for new episodes?',
         a: [

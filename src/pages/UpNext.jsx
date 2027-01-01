@@ -34,6 +34,7 @@ import {
   JUST_MARKED_MS,
 } from '../components/upnextLogic.js';
 import { onThisDay, yearsAgo } from '../components/onThisDayLogic.js';
+import { rewatchIdeas } from '../components/rewatchIdeasLogic.js';
 import { staleShows, readKept, keepShow } from '../components/staleLogic.js';
 
 // Up Next — the "v2" layout from the Claude Design round: today's date, a
@@ -199,6 +200,7 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
   );
   const agenda = useMemo(() => groupAgenda(items, today), [items, today]);
   const memories = useMemo(() => onThisDay(state.shows, state.movies, today), [state.shows, state.movies, today]);
+  const rewatches = useMemo(() => rewatchIdeas(state.shows, today, lastWatchDate), [state.shows, today]);
   const [kept, setKept] = useState(readKept); // "Still watching?" Keep choices, device-only
   const stale = useMemo(() => staleShows(cont, today, lastWatchDate, kept), [cont, today, kept]);
 
@@ -346,6 +348,21 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
                 <button type="button" className="sd-btn sm" onClick={() => setKept(keepShow(id, today))}>Keep</button>
                 <button type="button" className="sd-btn sm" onClick={() => setShowDropped(id, true)}>Drop</button>
               </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Worth a rewatch: loved shows not watched for 3+ years (hidden when none) */}
+      {rewatches.length > 0 && (
+        <section className="sd-sec sd-rewatch-ideas" aria-label="Worth a rewatch">
+          <span className="sd-lbl">Worth a rewatch</span>
+          <div className="sd-card">
+            {rewatches.map(({ id, show, years }) => (
+              <button key={id} type="button" className="sd-otd-row" onClick={() => openShow(id)}>
+                <span className="sd-mono sd-otd-when">{years} years ago</span>
+                <span className="sd-otd-what"><strong>{show.name}</strong>{show.favourite ? ' · ♥' : ` · ${show.rating}★`}</span>
+              </button>
             ))}
           </div>
         </section>
