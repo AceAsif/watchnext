@@ -9,6 +9,7 @@ import {
   markEpisode,
   markRewatchEpisode,
   replaceShow,
+  setShowDropped,
   episodesLeft,
   hoursLeft,
   paceFinish,
@@ -33,6 +34,7 @@ import {
   JUST_MARKED_MS,
 } from '../components/upnextLogic.js';
 import { onThisDay, yearsAgo } from '../components/onThisDayLogic.js';
+import { staleShows, readKept, keepShow } from '../components/staleLogic.js';
 
 // Up Next — the "v2" layout from the Claude Design round: today's date, a
 // compact "Continue watching" card (one tap marks the next episode), then
@@ -197,6 +199,8 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
   );
   const agenda = useMemo(() => groupAgenda(items, today), [items, today]);
   const memories = useMemo(() => onThisDay(state.shows, state.movies, today), [state.shows, state.movies, today]);
+  const [kept, setKept] = useState(readKept); // "Still watching?" Keep choices, device-only
+  const stale = useMemo(() => staleShows(cont, today, lastWatchDate, kept), [cont, today, kept]);
 
   const empty = Object.keys(state.shows).length === 0;
   const upcomingCount = items.length;
@@ -323,6 +327,25 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
                   {m.kind === 'tv' ? ` · ${m.eps.slice(0, 3).join(', ')}${m.eps.length > 3 ? ` +${m.eps.length - 3} more` : ''}` : ' · film'}
                 </span>
               </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ---------------- still watching? (shows untouched for 60+ days) */}
+      {stale.length > 0 && (
+        <section className="sd-sec sd-stale" aria-label="Still watching?">
+          <span className="sd-lbl">Still watching? · not watched for 60+ days</span>
+          <div className="sd-card">
+            {stale.map(({ id, show, days }) => (
+              <div key={id} className="sd-stale-row">
+                <button type="button" className="sd-stale-name" onClick={() => openShow(id)}>
+                  <strong>{show.name}</strong>
+                  <small>{days} days since you watched it</small>
+                </button>
+                <button type="button" className="sd-btn sm" onClick={() => setKept(keepShow(id, today))}>Keep</button>
+                <button type="button" className="sd-btn sm" onClick={() => setShowDropped(id, true)}>Drop</button>
+              </div>
             ))}
           </div>
         </section>

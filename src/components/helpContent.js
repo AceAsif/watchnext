@@ -266,6 +266,14 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'still-watching',
+        q: 'What is “Still watching?” on Up Next?',
+        a: [
+          'It lists up to 3 shows in Continue watching that you have not watched for 60 days or more. “Drop” drops the show (you can bring it back from its page). “Keep” hides it here for another 60 days.',
+          '“Keep” is saved on this device only.',
+        ],
+      },
+      {
         id: 'notifications',
         q: 'Does WatchNext send notifications or reminders for new episodes?',
         a: [
