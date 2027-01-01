@@ -263,6 +263,9 @@ export const HELP_SECTIONS = [
         a: [
           'It shows what you watched on today’s date in earlier years, newest first (up to 4 rows). Tap a show to open it.',
           'Episodes count on the day you first watched them. Days that only hold a big import are left out, because those dates are when you imported, not when you watched.',
+        ],
+      },
+      {
         id: 'still-watching',
         q: 'What is “Still watching?” on Up Next?',
         a: [
