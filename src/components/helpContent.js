@@ -94,6 +94,7 @@ export const HELP_SECTIONS = [
         a: [
           'On the show page tap ⋯ → “Drop this show”. It leaves Up Next but stays in your library under Shows → Status → Dropped.',
           'Changed your mind? Tap ⋯ → “Resume watching”.',
+          'A dropped show’s page has a “Why did you drop it?” list. Stats → Breakdown then shows “Why you dropped shows”.',
         ],
       },
       {

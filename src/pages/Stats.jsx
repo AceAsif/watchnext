@@ -31,6 +31,7 @@ import {
 import { localISODate } from '../components/showLogic.js';
 import { localDate } from '../components/csvExport.js';
 import { binges, genreTrends } from '../components/moreStatsLogic.js';
+import { dropReasonRows } from '../components/dropReasonsLogic.js';
 import { viewingDates, doneDates } from '../components/viewingDates.js';
 import { rewatchedShows, rewatchedMovies, rewatchSummary } from '../components/rewatchLogic.js';
 import { lovedShows, collectNotes, LOVE_WEIGHT, FUNNY_WEIGHT } from '../components/notesSearchLogic.js';
@@ -625,6 +626,7 @@ export default function Stats({ onOpenNotes, onOpenCompare, startTab = 'Overview
     ...r,
     color: r.label === 'Finished' ? 'var(--teal)' : r.label === 'Watching' ? 'var(--amber)' : '#4a5365',
   }));
+  const dropRows = dropReasonRows(state.shows);
   const breakdown = (
     <div className="sd-cols-even">
       <div className="sd-stack">
@@ -637,6 +639,11 @@ export default function Stats({ onOpenNotes, onOpenCompare, startTab = 'Overview
         <Section title="Library completion">
           <BarList rows={completion} highlightTop={false} ariaLabel="Library completion" />
         </Section>
+        {dropRows.length > 0 && (
+          <Section title="Why you dropped shows">
+            <BarList rows={dropRows} ariaLabel="Why you dropped shows" />
+          </Section>
+        )}
       </div>
       <div className="sd-stack">
         <YourTaste state={state} />
