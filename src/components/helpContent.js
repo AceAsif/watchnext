@@ -274,6 +274,14 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'snooze',
+        q: 'How do I hide a show from Up Next for a while?',
+        a: [
+          'Open the show, tap ⋯, then “Snooze for 2 weeks”. It leaves Continue watching until then. New episodes still show in “On the way”.',
+          'To bring it back early, tap ⋯ → “Unsnooze”. The snooze syncs with the show.',
+        ],
+      },
+      {
         id: 'notifications',
         q: 'Does WatchNext send notifications or reminders for new episodes?',
         a: [

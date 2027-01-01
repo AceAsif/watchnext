@@ -4,6 +4,7 @@
 
 import { nextToMark } from './showLogic.js';
 import { isRewatching, rewatchNext } from './rewatchModeLogic.js';
+import { isSnoozed } from './snoozeLogic.js';
 
 export const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -91,7 +92,9 @@ export function buildUpNext(entries, today, h) {
 
     const seen = h.watchedCount(show);
     const total = show.totalEpisodes;
-    if (isRewatching(show)) {
+    if (isSnoozed(show, today)) {
+      // snoozed (⋯ → Snooze for 2 weeks): not in Continue, still on the way
+    } else if (isRewatching(show)) {
       // Rewatching: the next episode of the ROUND, even on a show you've finished.
       const next = rewatchNext(show, today);
       if (next) cont.push({ id, show, next, rewatch: true });
