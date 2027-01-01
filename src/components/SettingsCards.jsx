@@ -542,7 +542,7 @@ export function SpoilerCard({ on, onChange }) {
 }
 
 // Help & FAQ: opens its own page (pages/Help.jsx); the text is in helpContent.js.
-export function HelpCard({ onOpen }) {
+export function HelpCard({ onOpen, onCopyInfo }) {
   return (
     <SetCard icon={I.help} label="How to" title="Help & FAQ" id="help">
       <p className="sd-setp">
@@ -550,7 +550,9 @@ export function HelpCard({ onOpen }) {
       </p>
       <div className="sd-setacts">
         <button type="button" className="sd-setbtn" onClick={onOpen} data-testid="open-help">Open Help &amp; FAQ</button>
+        {onCopyInfo && <button type="button" className="sd-setbtn" onClick={onCopyInfo} data-testid="copy-info">Copy app info</button>}
       </div>
+      {onCopyInfo && <div className="sd-setinfo">{I.info}<span>“Copy app info” copies counts and settings for a bug report. No show names, notes, emails or keys, and nothing is sent.</span></div>}
     </SetCard>
   );
 }
