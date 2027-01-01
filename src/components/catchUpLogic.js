@@ -2,14 +2,14 @@
 const dayNum = (ds) => { const [y, m, d] = ds.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-/** left: episodes left; hrs: hours left (0 if unknown); today, by: 'YYYY-MM-DD'.
+/** left: episodes left; mins: minutes left (0 if unknown); today, by: 'YYYY-MM-DD'.
  *  Returns null for bad input, { late: true } for a date that is today or past, else
  *  { days, perDay, minsPerDay } (today counts, the target day does not). */
-export function catchUpPlan(left, hrs, today, by) {
+export function catchUpPlan(left, mins, today, by) {
   if (!(left > 0) || !ISO.test(today || '') || !ISO.test(by || '')) return null;
   const days = dayNum(by) - dayNum(today);
   if (days < 1) return { late: true };
-  return { days, perDay: Math.ceil(left / days), minsPerDay: hrs > 0 ? Math.round((hrs * 60) / days) : 0 };
+  return { days, perDay: Math.ceil(left / days), minsPerDay: mins > 0 ? Math.round(mins / days) : 0 };
 }
 
 export function catchUpText(p) {

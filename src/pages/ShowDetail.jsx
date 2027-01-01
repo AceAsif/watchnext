@@ -718,7 +718,7 @@ export default function ShowDetail({ id, onBack }) {
               <span>Catch-up plan: finish by</span>
               <input type="date" min={today} value={catchBy} onChange={(e) => setCatchBy(e.target.value)} aria-label="Finish by date"
                 style={{ font: 'inherit', color: 'var(--text)', background: 'transparent', border: '1px solid var(--line)', borderRadius: 6, padding: '2px 6px' }} />
-              {catchBy && <span data-testid="catch-up-text" style={{ color: 'var(--text)' }}>{catchUpText(catchUpPlan(left, hrs, today, catchBy))}</span>}
+              {catchBy && <span data-testid="catch-up-text" style={{ color: 'var(--text)' }}>{catchUpText(catchUpPlan(left, left * (show.runtimeMin || 40), today, catchBy))}</span>}
             </label>
           )}
         </div>
