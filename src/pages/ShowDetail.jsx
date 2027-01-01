@@ -15,6 +15,7 @@ import {
   toggleFollow,
   setShowDropped,
   setShowFinished,
+  setShowPinned,
   setWatchDates,
   restoreWatchDates,
   setShowRating,
@@ -1062,8 +1063,13 @@ export default function ShowDetail({ id, onBack }) {
 
       <Sheet open={sheet === 'menu'} title={show.name} subtitle="More actions" onClose={() => setSheet(null)}>
         <div className="sd-card">
+          {(show.pinnedAt || (show.followed && show.dropped !== true)) && (
+            <button className="sd-row" data-testid="pin-row" onClick={() => { setShowPinned(id, !show.pinnedAt); setSheet(null); }}>
+              <span style={{ flexGrow: 1, color: 'var(--sd-text-2)' }}>{show.pinnedAt ? 'Unpin from the top of Up Next' : 'Pin to the top of Up Next'}</span>
+            </button>
+          )}
           <button
-            className="sd-row"
+            className={show.pinnedAt || (show.followed && show.dropped !== true) ? 'sd-row sd-sep' : 'sd-row'}
             onClick={() => {
               setShowDropped(id, show.dropped !== true);
               clearTimeout(resumedTimer.current);
