@@ -15,6 +15,7 @@ import {
   toggleFollow,
   setShowDropped,
   setShowFinished,
+  setDropReason,
   setWatchDates,
   restoreWatchDates,
   setShowRating,
@@ -63,6 +64,7 @@ import { stampForDay, fixedToast, watchedList } from '../components/watchDatesLo
 import { normalizeProviders, needsCheck } from '../components/servicesLogic.js';
 import WatchLinks from '../components/WatchLinks.jsx';
 import { isFinishedShow, becomesFinished, canMarkFinished } from '../components/finishCardLogic.js';
+import { DROP_REASONS } from '../components/dropReasonsLogic.js';
 import { looksLikeAnime, altTitles, summaryLine } from '../components/animeLogic.js';
 import { Bar, Chevron, Sheet } from '../components/ui.jsx';
 import { useSpoilerShield, isShielded, epTitle } from '../components/spoilerShield.js';
@@ -672,6 +674,13 @@ export default function ShowDetail({ id, onBack }) {
               <span className="sd-mono" data-testid="dropped-pill" style={{ alignSelf: 'flex-start', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', border: '1px solid var(--line)', borderRadius: 999, padding: '3px 9px' }}>
                 Dropped
               </span>
+            )}
+            {show.dropped === true && (
+              <select className="sd-select" style={{ height: 36, fontSize: 13, maxWidth: 220 }} aria-label="Why did you drop it?" data-testid="drop-reason"
+                value={DROP_REASONS.includes(show.dropReason) ? show.dropReason : ''} onChange={(e) => setDropReason(id, e.target.value)}>
+                <option value="">Why did you drop it?</option>
+                {DROP_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
+              </select>
             )}
           </div>
           {show.poster ? (
