@@ -55,8 +55,16 @@ t('bad input is safe', () => {
   assert.equal(shortcutFor({}), null);
   assert.equal(isTypingTarget(null), false);
 });
+t('N marks the next episode only on a show page with one to mark', () => {
+  assert.deepEqual(shortcutFor(key('n'), { canMark: true }), { type: 'next' });
+  assert.deepEqual(shortcutFor(key('N', { shiftKey: true }), { canMark: true }), { type: 'next' });
+  assert.equal(shortcutFor(key('n')), null);
+  assert.equal(shortcutFor(key('n', { target: { tagName: 'INPUT', type: 'text' } }), { canMark: true }), null);
+  assert.equal(shortcutFor(key('n', { repeat: true }), { canMark: true }), null);
+  assert.equal(shortcutFor(key('n'), { canMark: true, modalOpen: true }), null);
+});
 t('the help list covers every shortcut', () => {
   const keys = SHORTCUT_LIST.flatMap((s) => s.keys);
-  for (const k of ['/', '1', '2', '3', '4', '5', '6', 'Esc', '?']) assert.ok(keys.includes(k), k);
+  for (const k of ['/', '1', '2', '3', '4', '5', '6', 'N', 'Esc', '?']) assert.ok(keys.includes(k), k);
 });
 console.log(`\n${n} keyboard shortcut tests passed`);
