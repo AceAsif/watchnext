@@ -3,6 +3,7 @@
 //   1–6    switch tabs: Up Next, Shows, Movies, Watchlist, Stats, Settings
 //   Esc    go back from Search, a show page or Notes
 //   ?      show the list of shortcuts
+//   N      on a show page: mark the next episode watched
 // Phones have no hardware keyboard, so nothing here changes on an iPhone.
 
 export const TAB_KEYS = ['next', 'shows', 'movies', 'watchlist', 'stats', 'settings'];
@@ -15,6 +16,7 @@ export const SHORTCUT_LIST = [
   { keys: ['4'], label: 'Watchlist' },
   { keys: ['5'], label: 'Stats' },
   { keys: ['6'], label: 'Settings' },
+  { keys: ['N'], label: 'Mark next episode (show page)' },
   { keys: ['Esc'], label: 'Go back' },
   { keys: ['?'], label: 'Show this list' },
 ];
@@ -37,9 +39,10 @@ export function isTypingTarget(t) {
 /**
  * Decide what a key press should do.
  * e:   { key, ctrlKey, metaKey, altKey, repeat, isComposing, target }
- * ctx: { modalOpen, back }  modalOpen = a sheet/dialog is up; back = Search, show page or Notes is open
+ * ctx: { modalOpen, back, canMark }  modalOpen = a sheet/dialog is up; back = Search, show page or Notes is open;
+ *      canMark = a show page with a next episode to mark is open
  * Returns null (do nothing) or one of:
- *   { type: 'search' } · { type: 'tab', id } · { type: 'back' } · { type: 'help' }
+ *   { type: 'search' } · { type: 'tab', id } · { type: 'back' } · { type: 'help' } · { type: 'next' }
  */
 export function shortcutFor(e, ctx = {}) {
   if (!e || typeof e.key !== 'string') return null;
@@ -60,6 +63,7 @@ export function shortcutFor(e, ctx = {}) {
 
   if (e.key === '/') return { type: 'search' };
   if (e.key === '?') return { type: 'help' };
+  if ((e.key === 'n' || e.key === 'N') && ctx.canMark) return { type: 'next' };
   if (/^[1-6]$/.test(e.key)) return { type: 'tab', id: TAB_KEYS[Number(e.key) - 1] };
   return null;
 }

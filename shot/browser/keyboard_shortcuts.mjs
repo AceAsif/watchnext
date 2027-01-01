@@ -62,7 +62,7 @@ for (let i = 6; i >= 1; i--) {
   await ok(`pressing ${i} opens ${names[i - 1]}`, async () => { assert.equal(await active(p), names[i - 1]); });
 }
 await ok('7, 0 and letters do nothing', async () => {
-  await press(p, '3'); await press(p, '7'); await press(p, '0'); await press(p, 'k');
+  await press(p, '3'); await press(p, '7'); await press(p, '0'); await press(p, 'k'); await press(p, 'n');
   assert.equal(await active(p), 'Movies');
 });
 await ok('Ctrl+2 is left to the browser', async () => {
@@ -117,6 +117,10 @@ console.log('D. SHOW PAGE AND BACK');
 await p.evaluate(() => { const a = document.querySelector('.sd-lstatus [role=tab]'); if (a) a.click(); }); await wait(200);
 await p.evaluate(() => [...document.querySelectorAll('button.sd-ltile')].find((b) => b.textContent.includes('Dark')).click()); await wait(600);
 await ok('the show page is open', async () => { assert.ok(await p.evaluate(() => /Dark/.test(document.body.innerText) && !!document.querySelector('button.sd-back'))); });
+await blur(p); await press(p, 'n');
+await ok('N on the show page marks the next episode (S01E02)', async () => {
+  assert.ok(await p.evaluate(() => JSON.parse(localStorage.getItem('watchnext-state-v1')).shows['tmdb:1'].watched['1x2']));
+});
 await blur(p); await press(p, 'Escape');
 await ok('Esc on a show page goes back to Shows', async () => {
   assert.equal(await active(p), 'Shows');

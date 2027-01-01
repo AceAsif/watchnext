@@ -14,13 +14,15 @@ export function useKeyboardShortcuts(actions, canGoBack) {
       if (e.defaultPrevented) return; // something on the page already used this key
       const { actions: a, canGoBack: back } = latest.current;
       const modalOpen = !!document.querySelector('[aria-modal="true"]');
-      const act = shortcutFor(e, { modalOpen, back });
+      const markBtn = document.querySelector('[data-mark-next]'); // the show page's "Mark S01·E02 watched"
+      const act = shortcutFor(e, { modalOpen, back, canMark: !!markBtn });
       if (!act) return;
       e.preventDefault(); // e.g. stops Firefox's "/" quick-find
       if (act.type === 'search') a.search();
       else if (act.type === 'tab') a.tab(act.id);
       else if (act.type === 'back') a.back();
       else if (act.type === 'help') a.help();
+      else if (act.type === 'next') markBtn.click();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

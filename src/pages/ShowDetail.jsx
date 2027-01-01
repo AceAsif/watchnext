@@ -727,6 +727,7 @@ export default function ShowDetail({ id, onBack }) {
         {next && (
           <button
             className="sd-btn primary"
+            data-mark-next=""
             style={{ width: '100%', height: 52, fontSize: 15 }}
             onClick={() => {
               if (rewatching) { markRewatchEpisode(id, next.season, next.episode, true, null); return; }
