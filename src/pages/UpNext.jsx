@@ -32,6 +32,7 @@ import {
   holdOrder,
   JUST_MARKED_MS,
 } from '../components/upnextLogic.js';
+import { onThisDay, yearsAgo } from '../components/onThisDayLogic.js';
 
 // Up Next — the "v2" layout from the Claude Design round: today's date, a
 // compact "Continue watching" card (one tap marks the next episode), then
@@ -195,6 +196,7 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
     [state.shows, today]
   );
   const agenda = useMemo(() => groupAgenda(items, today), [items, today]);
+  const memories = useMemo(() => onThisDay(state.shows, state.movies, today), [state.shows, state.movies, today]);
 
   const empty = Object.keys(state.shows).length === 0;
   const upcomingCount = items.length;
@@ -306,6 +308,25 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
 
       {/* New films / shows from people you follow (hidden when you follow nobody) */}
       <PeopleNews state={state} openShow={openShow} />
+
+      {/* On this day: what you watched on today's date in earlier years (hidden when nothing) */}
+      {memories.length > 0 && (
+        <section className="sd-sec sd-otd" aria-label="On this day">
+          <span className="sd-lbl">On this day</span>
+          <div className="sd-card">
+            {memories.map((m, i) => (
+              <button key={i} type="button" className="sd-otd-row" disabled={m.kind !== 'tv'}
+                onClick={() => m.kind === 'tv' && openShow(m.id)}>
+                <span className="sd-mono sd-otd-when">{yearsAgo(m.years)}</span>
+                <span className="sd-otd-what">
+                  <strong>{m.name}</strong>
+                  {m.kind === 'tv' ? ` · ${m.eps.slice(0, 3).join(', ')}${m.eps.length > 3 ? ` +${m.eps.length - 3} more` : ''}` : ' · film'}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Phone: the two sections stack. Desktop: side by side (ui.css). */}
       <div className={'sd-cols sd-cols-un' + (solo ? ' sd-cols-solo' : '')}>
