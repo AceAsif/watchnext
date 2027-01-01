@@ -76,6 +76,7 @@ import {
   localISODate,
 } from '../components/showLogic.js';
 import { notify, notifyError, reason, askConfirm } from '../components/appDialogs.js';
+import { catchUpPlan, catchUpText } from '../components/catchUpLogic.js';
 
 // Show page — "v2 C" from the Claude Design round: a compact hero with the
 // one primary action, then grouped list-row cards (rating / where you watch /
@@ -551,6 +552,8 @@ export default function ShowDetail({ id, onBack }) {
   // Watch links need to know where it streams: check quietly when opening a show that was never
   // checked for this region (or not for 14 days). No pop-up on failure; "Streaming in …" can retry.
   const [autoStream, setAutoStream] = useState(false);
+  // shortcut: the catch-up date is not saved (no store or sync change); save it per show if Boss wants it kept.
+  const [catchBy, setCatchBy] = useState('');
   // The show's IMDb id (from the Scores lookup) for the episode scores.
   const showScores = useScores('tv', show && show.tmdbId);
   useEffect(() => {
@@ -709,6 +712,14 @@ export default function ShowDetail({ id, onBack }) {
             <div className="sd-mono" style={{ fontSize: 12, color: 'var(--text-dim)' }}>
               ≈ finish by {fmtDate(finish.date)} at your recent pace
             </div>
+          )}
+          {left > 0 && !rewatching && (
+            <label className="sd-mono" data-testid="catch-up" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-dim)' }}>
+              <span>Catch-up plan: finish by</span>
+              <input type="date" min={today} value={catchBy} onChange={(e) => setCatchBy(e.target.value)} aria-label="Finish by date"
+                style={{ font: 'inherit', color: 'var(--text)', background: 'transparent', border: '1px solid var(--line)', borderRadius: 6, padding: '2px 6px' }} />
+              {catchBy && <span data-testid="catch-up-text" style={{ color: 'var(--text)' }}>{catchUpText(catchUpPlan(left, hrs, today, catchBy))}</span>}
+            </label>
           )}
         </div>
 
