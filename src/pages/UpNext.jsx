@@ -33,7 +33,8 @@ import {
   holdOrder,
   JUST_MARKED_MS,
 } from '../components/upnextLogic.js';
-import { onThisDay,staleShows, yearsAgoreadKept, keepShow } from '../components/onThisDayLogic.js';'../components/staleLogic.js';
+import { onThisDay, yearsAgo } from '../components/onThisDayLogic.js';
+import { staleShows, readKept, keepShow } from '../components/staleLogic.js';
 
 // Up Next — the "v2" layout from the Claude Design round: today's date, a
 // compact "Continue watching" card (one tap marks the next episode), then
@@ -326,6 +327,11 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
                   {m.kind === 'tv' ? ` · ${m.eps.slice(0, 3).join(', ')}${m.eps.length > 3 ? ` +${m.eps.length - 3} more` : ''}` : ' · film'}
                 </span>
               </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ---------------- still watching? (shows untouched for 60+ days) */}
       {stale.length > 0 && (
         <section className="sd-sec sd-stale" aria-label="Still watching?">
