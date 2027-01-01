@@ -72,3 +72,14 @@ export const ratingOf = (show, key) => {
   const e = show && isObj(show.epRatings) ? cleanEntry(show.epRatings[key]) : null;
   return e ? e.r : 0;
 };
+
+// Your average rating for one season: { avg: 4.3 (one decimal), n: rated episodes }, or null
+// when you rated none of its episodes. Shown next to the season on the show page.
+export function seasonScore(map, season) {
+  if (!isObj(map)) return null;
+  const rs = Object.entries(map)
+    .filter(([k]) => isEpKey(k) && Number(k.split('x')[0]) === Number(season))
+    .map(([, v]) => cleanEntry(v)).filter(Boolean).map((v) => v.r);
+  if (!rs.length) return null;
+  return { avg: Math.round((rs.reduce((a, b) => a + b, 0) / rs.length) * 10) / 10, n: rs.length };
+}
