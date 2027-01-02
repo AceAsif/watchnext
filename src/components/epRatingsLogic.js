@@ -72,3 +72,13 @@ export function chartGeometry(line, w = 320, h = 96, pad = 12) {
 
 // "S2E7" for a rated episode.
 export const epCode = (x) => `S${x.s}E${x.e}`;
+
+// "Grid" view: one row per rated season, one cell per episode (1..count), r or null when unrated.
+// -> [{ n, cells: [{ e, r, t }] }]. heatLevel: 1 (½–1★) … 5 (4½–5★), 0 = not rated.
+export function ratingGrid(lines) {
+  return lines.map((l) => {
+    const byE = new Map(l.points.map((p) => [p.e, p]));
+    return { n: l.n, cells: Array.from({ length: l.count }, (_, i) => { const p = byE.get(i + 1); return { e: i + 1, r: p ? p.r : null, t: p ? p.t : '' }; }) };
+  });
+}
+export const heatLevel = (r) => (typeof r === 'number' && r > 0 ? Math.min(5, Math.ceil(r)) : 0);
