@@ -14,7 +14,9 @@ import {
   hoursLeft,
   paceFinish,
 } from '../store/db.js';
-import { hasKey, fetchUpcomingEpisodes } from '../api/tmdb.js';
+import { hasKey, fetchUpcomingEpisodes, img } from '../api/tmdb.js';
+import { flightPosterUrls, savePosters } from '../components/flightModeLogic.js';
+import { notify } from '../components/appDialogs.js';
 import CalendarGrid from '../components/CalendarGrid.jsx';
 import CalendarExportSheet from '../components/CalendarExportSheet.jsx';
 import TonightSheet from '../components/TonightSheet.jsx';
@@ -174,6 +176,7 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
   useEffect(() => { if (startTonight && onStartedTonight) onStartedTonight(); }, []); // only on the first open
   const [toast, setToast] = useState(null); // last mark, for Undo
   const [calOpen, setCalOpen] = useState(false); // "Add to calendar" sheet
+  const [flightBusy, setFlightBusy] = useState(false); // "Save posters for offline" running
 
   const today = localISODate();
   const alive = useRef(true);
@@ -245,6 +248,16 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
     setJustMarked((m) => { const { [toast.id]: _gone, ...rest } = m; return rest; }); // eslint-disable-line no-unused-vars
     clearTimeout(toastTimer.current);
     setToast(null);
+  }
+
+  // Flight mode: fetch every Up Next poster once, so the service worker keeps it for offline use.
+  async function saveOffline() {
+    const urls = flightPosterUrls(cont, items, img);
+    setFlightBusy(true);
+    const n = await savePosters(urls, window.fetch.bind(window));
+    if (!alive.current) return;
+    setFlightBusy(false);
+    notify(n ? `Saved ${n} poster${n === 1 ? '' : 's'} for offline use.` : 'Could not save the posters. Check your connection and try again.', n ? {} : { kind: 'err' });
   }
 
   async function refreshUpcoming() {
@@ -468,6 +481,12 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
       )}
 
       </div>
+
+      {(cont.length > 0 || upcomingCount > 0) && flightPosterUrls(cont, items, img).length > 0 && (
+        <button type="button" className="sd-linkbtn" style={{ marginTop: 16, minHeight: 44 }} disabled={flightBusy} onClick={saveOffline} data-testid="flight-mode">
+          {flightBusy ? 'Saving posters…' : '✈ Save posters for offline (flight mode)'}
+        </button>
+      )}
 
       {!empty && cont.length === 0 && upcomingCount === 0 && syncTargets.length === 0 && (
         <Notice>

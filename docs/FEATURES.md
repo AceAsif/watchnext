@@ -96,6 +96,10 @@ Built and tested, waiting for review. Nothing here is merged.
 
 - The catch-up plan date is not saved (marked `shortcut:` in the code).
 - A `Retry-After` header given as a date (not seconds) falls back to the 1.5 / 3 / 6 s waits.
+- Watch together (#45): a title linked to TMDB on one side only is not matched.
+- Weekly budget (#44): device-only, no warning when you go over.
+- Episode card (#46): a long note is cut to one line on the picture.
+- Flight mode: the service worker also keeps a failed (404) poster answer, as it always has.
 
 ## Improvements needed (bugs, audit findings, tech debt)
 
