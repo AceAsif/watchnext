@@ -500,6 +500,7 @@ export const HELP_SECTIONS = [
         q: 'There are no posters or episodes.',
         a: [
           'Check you are online. Your own library works offline, but posters, episodes and scores need the internet.',
+          'Posters you have seen are kept on this device, up to 1,500 of them. The oldest ones are removed first and load again from the internet when needed.',
         ],
       },
       {
