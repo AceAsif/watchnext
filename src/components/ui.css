@@ -2243,3 +2243,6 @@ button.sd-cmp-main:focus-visible { outline: 2px solid var(--amber); outline-offs
 .sd-stale-name { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center;
   background: none; border: 0; padding: 0; color: var(--text); text-align: left; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .sd-stale-name small { color: var(--text-dim); font-size: 13px; }
+
+/* What's new sheet (App.jsx) */
+.sd-whatsnew { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; color: var(--sd-text-2); }

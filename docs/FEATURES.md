@@ -96,6 +96,10 @@ Built and tested, waiting for review. Nothing here is merged.
 
 - The catch-up plan date is not saved (marked `shortcut:` in the code).
 - A `Retry-After` header given as a date (not seconds) falls back to the 1.5 / 3 / 6 s waits.
+- Snooze (#34): watching an episode does not end the snooze early.
+- Pin (#35): if two devices pin different shows before they sync, both stay pinned.
+- Snooze and Pin are only in the show page's ⋯ menu, not on the Up Next row.
+- What's new: the first list never pops up (no device has seen an older one); it is in Help.
 
 ## Improvements needed (bugs, audit findings, tech debt)
 
