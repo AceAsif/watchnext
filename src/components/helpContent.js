@@ -223,6 +223,11 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'no-genres',
+        q: 'Can Discover stop suggesting a genre?',
+        a: ['Yes. At the bottom of Discover tap “Never suggest some genres”, then tap a genre (say Horror) to turn it off. Tap it again to turn it back on. This is saved on this device only.'],
+      },
+      {
         id: 'topics',
         q: 'How do I find shows about a topic like finance?',
         a: [
