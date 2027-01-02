@@ -14,7 +14,7 @@ export async function renderFinishImage(f, { loadImg, posterUrl }) {
   const title = wrapTitle((size, s) => { spacing('-2px'); const w = width(`800 ${size}px ${DISPLAY}`, s); spacing('0px'); return w; }, f.name, { maxW: IMG_W - 2 * P, maxLines: 2 });
   const plan = planFinishImage(f, title);
 
-  label('YOU FINISHED', P, plan.labelY);
+  label(f.label || 'YOU FINISHED', P, plan.labelY);
   ctx.font = `800 ${plan.titleSize}px ${DISPLAY}`;
   ctx.fillStyle = C.text;
   spacing('-2px');

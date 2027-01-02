@@ -3,11 +3,15 @@ import { img } from '../api/tmdb.js';
 import { Sheet } from './ui.jsx';
 import { renderFinishImage } from './finishCardRender.js';
 import { finishFacts, bulkMinutes, finishShareLine, finishFileName } from './finishCardLogic.js';
+import { episodeShareLine, episodeFileName } from './episodeCardLogic.js';
 import { loadImg, canvasToBlob, downloadBlob, shareImageFile } from './shareImage.js';
 
 // "You finished <show>": a preview of the share card with Share and Save image.
 // Mounted only while open, so the card is drawn from the show as it is right now.
-export default function FinishCardSheet({ show, allShows, onClose }) {
+// epFacts: episodeFacts(...) to make the episode reaction card instead (same layout, its own words).
+export default function FinishCardSheet({ show, allShows, onClose, epFacts = null }) {
+  const lineOf = epFacts ? episodeShareLine : finishShareLine;
+  const fileOf = epFacts ? episodeFileName : finishFileName;
   const [card, setCard] = useState({ status: 'loading' }); // loading | ready | error
   const [copied, setCopied] = useState(false);
 
@@ -16,7 +20,7 @@ export default function FinishCardSheet({ show, allShows, onClose }) {
     let url = null;
     (async () => {
       try {
-        const facts = finishFacts(show, bulkMinutes(allShows));
+        const facts = epFacts || finishFacts(show, bulkMinutes(allShows));
         const canvas = await renderFinishImage(facts, { loadImg, posterUrl: (p) => img(p, 'w500') });
         const blob = await canvasToBlob(canvas);
         if (!alive) return;
@@ -32,18 +36,18 @@ export default function FinishCardSheet({ show, allShows, onClose }) {
 
   const ready = card.status === 'ready';
   const share = async () => {
-    const res = await shareImageFile({ blob: card.blob, filename: finishFileName(card.facts), title: 'WatchNext', text: finishShareLine(card.facts) });
+    const res = await shareImageFile({ blob: card.blob, filename: fileOf(card.facts), title: 'WatchNext', text: lineOf(card.facts) });
     if (res === 'copied') { setCopied(true); setTimeout(() => setCopied(false), 1800); }
   };
 
   return (
-    <Sheet open title={`You finished ${show.name}`} onClose={onClose}>
+    <Sheet open title={epFacts ? `${show.name} ${epFacts.code}` : `You finished ${show.name}`} onClose={onClose}>
       {card.status === 'loading' && <p className="sd-fc-note" role="status">Making your card…</p>}
       {card.status === 'error' && <p className="sd-fc-note err" role="alert">Sorry, the card could not be made ({card.message}).</p>}
-      {ready && <img className="sd-fc-preview" src={card.url} alt={`Share card: you finished ${show.name}`} width="1080" height="1350" />}
+      {ready && <img className="sd-fc-preview" src={card.url} alt={epFacts ? `Share card: ${show.name} ${epFacts.code}` : `Share card: you finished ${show.name}`} width="1080" height="1350" />}
       <div className="sd-yir-actions" style={{ marginTop: 14 }}>
         <button type="button" className="sd-btn primary" disabled={!ready} onClick={share}>{copied ? 'Copied!' : 'Share'}</button>
-        <button type="button" className="sd-btn" disabled={!ready} onClick={() => downloadBlob(card.blob, finishFileName(card.facts))}>Save image</button>
+        <button type="button" className="sd-btn" disabled={!ready} onClick={() => downloadBlob(card.blob, fileOf(card.facts))}>Save image</button>
       </div>
     </Sheet>
   );

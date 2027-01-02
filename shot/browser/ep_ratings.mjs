@@ -75,13 +75,23 @@ await openSheet(p, 'S1E1');
 await ok('the episode sheet has "Your rating" above the reactions, starting at "Not rated"', async () => {
   assert.match(await p.evaluate(() => document.querySelector('[data-testid=episode-rating]').innerText), /Your rating[\s\S]*Not rated/i);
   assert.ok(await p.evaluate(() => { const d = document.querySelector('[role=dialog]'); const t = d.innerText.toLowerCase(); return t.indexOf('your rating') < t.indexOf('loved it'); }));
+  assert.equal(await p.evaluate(() => document.querySelector('[data-testid=ep-share]')), null, 'nothing to share yet');
 });
 await star(p, 5, true);
 await ok('tapping the left half of the 5th star gives 4.5, saved at once with the episode title', async () => {
   assert.match(await p.evaluate(() => document.querySelector('[data-testid=episode-rating]').innerText), /4\.5 \/ 5/);
   const r = await stored(p); assert.equal(r['1x1'].r, 4.5); assert.equal(r['1x1'].t, 'S1 Ep 1'); assert.ok(r['1x1'].at);
 });
-await closeSheet(p);
+await ok('a rated episode offers "Share a card of this episode"; it makes the picture', async () => {
+  await p.evaluate(() => document.querySelector('[data-testid=ep-share]').click());
+  await until(p, () => !!document.querySelector('img.sd-fc-preview'));
+  assert.match(await p.evaluate(() => document.querySelector('[role=dialog]').innerText), /S01·E01/);
+  assert.match(await p.evaluate(() => document.querySelector('img.sd-fc-preview').alt), /Share card: .* S01·E01/);
+});
+await p.screenshot({ path: path.join(OUT, 'episode_card.png') });
+await p.keyboard.press('Escape'); await wait(300);
+await ok('Esc closes the card', async () => assert.equal(await p.evaluate(() => document.querySelector('img.sd-fc-preview')), null));
+await openSheet(p, 'S1E1');
 await ok('the episode row shows the rating next to the watched date', async () => { assert.match(await rowSub(p, 1), /Watched 1 Oct 2026 · ★ 4\.5/); });
 await openSheet(p, 'S1E2'); await star(p, 5); await closeSheet(p);
 await openSheet(p, 'S1E3'); await star(p, 2); await closeSheet(p);

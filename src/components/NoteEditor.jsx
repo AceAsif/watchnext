@@ -99,7 +99,7 @@ export function NoteEditor({ value, onSave, onRemove, saveLabel = 'Save' }) {
 // (desktop). The rating saves as soon as you tap a star (tap it again to clear it), like a
 // movie's. For the note, the × closes WITHOUT saving; Save is explicit.
 //   rating / onRate: optional; without onRate there is no star row.
-export function NoteSheet({ title, subtitle, value, onSave, onRemove, onClose, rating = 0, onRate }) {
+export function NoteSheet({ title, subtitle, value, onSave, onRemove, onClose, rating = 0, onRate, onShare }) {
   return (
     <Sheet
       open
@@ -122,6 +122,7 @@ export function NoteSheet({ title, subtitle, value, onSave, onRemove, onClose, r
         </div>
       )}
       <NoteEditor value={value} saveLabel="Save note" onSave={onSave} onRemove={onRemove} />
+      {onShare && <button type="button" className="sd-linkbtn" style={{ marginTop: 12 }} onClick={onShare} data-testid="ep-share">Share a card of this episode ›</button>}
     </Sheet>
   );
 }

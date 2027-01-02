@@ -58,6 +58,7 @@ import { ListsRow } from '../components/ListPicker.jsx';
 import { itemFromShow } from '../components/listsLogic.js';
 import AnimeSheet from '../components/AnimeSheet.jsx';
 import FinishCardSheet from '../components/FinishCardSheet.jsx';
+import { episodeFacts } from '../components/episodeCardLogic.js';
 import { WhenSheet, FixDatesSheet } from '../components/WatchDateSheets.jsx';
 import { stampForDay, fixedToast, watchedList } from '../components/watchDatesLogic.js';
 import { normalizeProviders, needsCheck } from '../components/servicesLogic.js';
@@ -124,6 +125,7 @@ function Season({ id, show, season, info, isCurrent, next, onResumed, onAdded, o
   const [err, setErr] = useState(null);
   const [expandDone, setExpandDone] = useState(false);
   const [noteEp, setNoteEp] = useState(null); // { n, name } of the episode whose note is open
+  const [cardEp, setCardEp] = useState(null); // { key, name }: the episode reaction card is open
   const [aboutEp, setAboutEp] = useState(null); // episode number whose summary is showing (hidden until tapped: no spoilers)
   const shield = useSpoilerShield();
   const [revealed, setRevealed] = useState(() => new Set()); // episodes shown anyway (until you leave the page)
@@ -377,7 +379,11 @@ function Season({ id, show, season, info, isCurrent, next, onResumed, onAdded, o
           onSave={(v) => { setEpisodeNote(id, epKey(season.n, noteEp.n), v); setNoteEp(null); }}
           onRemove={() => { setEpisodeNote(id, epKey(season.n, noteEp.n), {}); setNoteEp(null); }}
           onClose={() => setNoteEp(null)}
+          onShare={episodeFacts(show, epKey(season.n, noteEp.n), noteEp.name) ? () => { setCardEp({ key: epKey(season.n, noteEp.n), name: noteEp.name }); setNoteEp(null); } : undefined}
         />
+      )}
+      {cardEp && episodeFacts(show, cardEp.key, cardEp.name) && (
+        <FinishCardSheet show={show} allShows={{}} epFacts={episodeFacts(show, cardEp.key, cardEp.name)} onClose={() => setCardEp(null)} />
       )}
     </div>
   );
