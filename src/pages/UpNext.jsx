@@ -35,6 +35,7 @@ import {
 } from '../components/upnextLogic.js';
 import { onThisDay, yearsAgo } from '../components/onThisDayLogic.js';
 import { staleShows, readKept, keepShow } from '../components/staleLogic.js';
+import { airingToday, setIconBadge } from '../components/iconBadgeLogic.js';
 
 // Up Next — the "v2" layout from the Claude Design round: today's date, a
 // compact "Continue watching" card (one tap marks the next episode), then
@@ -198,6 +199,8 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
     [state.shows, today]
   );
   const agenda = useMemo(() => groupAgenda(items, today), [items, today]);
+  const newToday = airingToday(items, today);
+  useEffect(() => { setIconBadge(navigator, newToday); }, [newToday]); // app icon badge
   const memories = useMemo(() => onThisDay(state.shows, state.movies, today), [state.shows, state.movies, today]);
   const [kept, setKept] = useState(readKept); // "Still watching?" Keep choices, device-only
   const stale = useMemo(() => staleShows(cont, today, lastWatchDate, kept), [cont, today, kept]);

@@ -274,6 +274,14 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'icon-badge',
+        q: 'What is the number on the app icon?',
+        a: [
+          'If you installed WatchNext as an app, its icon shows how many episodes of your shows air today. It updates when you open Up Next, not in the background.',
+          'It works on Windows, Mac and Android. On iPhone and iPad it needs iOS 16.4 or later, the app on your Home Screen, and notifications allowed.',
+        ],
+      },
+      {
         id: 'notifications',
         q: 'Does WatchNext send notifications or reminders for new episodes?',
         a: [
