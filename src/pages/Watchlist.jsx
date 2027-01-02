@@ -16,6 +16,7 @@ import { useServicesPrefs, setServicesPrefs } from '../store/servicesPrefs.js';
 import useAvailability from '../components/useAvailability.js';
 import { ServicesToggle, ServicesStatus, ServicesSheet } from '../components/ServicesUI.jsx';
 import { PageHead, MediaRow, Empty, CheckIcon } from '../components/LibraryUI.jsx';
+import ReleaseRadar from '../components/ReleaseRadar.jsx';
 import { localISODate } from '../components/showLogic.js';
 import { fmtDay } from '../components/statsLogic.js';
 import { useScoresMany, scoresOn } from '../components/useScores.js';
@@ -183,6 +184,7 @@ export default function Watchlist({ openShow }) {
           </Empty>
         ) : (
           <>
+          <ReleaseRadar movies={state.movies} region={svc.region} />
           <TotalTime shows={showsShown.map(([, s]) => s)} movies={moviesShown} state={state} filtered={on} sort={sort} onSort={setSort} />
           <div className="sd-cols-2 sd-stackv">
             {showsShown.length > 0 && (
