@@ -36,7 +36,7 @@ Plan items that turned out to be built already, or covered by another feature:
 - 18 (Season premiere list): skipped: covered by On the way, and by the Clean up / Duplicates cards
 - 20 (Library health report): skipped: covered by On the way, and by the Clean up / Duplicates cards
 
-## Built, PR open (6)
+## Built, PR open (7)
 
 Built and tested, waiting for review. Nothing here is merged.
 
@@ -48,8 +48,9 @@ Built and tested, waiting for review. Nothing here is merged.
 | #29 | Limit TMDB retries on too many requests | 47 | 2027-01-01 |
 | #30 | Add Copy app info button for bug reports | 49 | 2027-01-01 |
 | #31 | Add a catch-up plan to the show page | 21 | 2027-01-01 |
+| #38 | Show a short What's new sheet after an update | 50 | 2027-01-02 |
 
-## Remaining planned (38)
+## Remaining planned (37)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -90,7 +91,6 @@ Built and tested, waiting for review. Nothing here is merged.
 | 45 | Why recommended | Discover says why it picked a title | S | - |
 | 46 | Discover genre filter | Never suggest some genres | S | - |
 | 48 | Poster cache cap | Keeps the cache under a size | S | - |
-| 50 | What's new | A short sheet after each update | S | - |
 
 ## Nice to have
 
