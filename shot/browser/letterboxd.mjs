@@ -82,7 +82,7 @@ console.log('A. IMPORT A ZIP');
 let p = await open({ shows: {}, movies: [], settings: { tmdbKey: 'TESTKEY' } });
 await ok('the Letterboxd card sits right after the TV Time import card', async () => {
   const order = await p.evaluate(() => [...document.querySelectorAll('.sd-setcard h2')].map((h) => h.textContent));
-  assert.equal(order.indexOf('Import from Letterboxd'), order.indexOf('Import TV Time history') + 1, order.join(' | '));
+  assert.equal(order.indexOf('Import from Letterboxd or IMDb'), order.indexOf('Import TV Time history') + 1, order.join(' | '));
 });
 await pick(p);
 await ok('choosing the zip shows what was found (and ignores the deleted/ folder)', async () => { assert.equal(await txt(p, 'lb-preview'), 'Found 3 films, 1 rewatch, 2 ratings, 1 watchlist film.'); });
@@ -140,6 +140,23 @@ p = await open({ shows: {}, movies: [], settings: { tmdbKey: 'TESTKEY' } });
 const bad = path.join(OUT, 'junk.csv'); fs.writeFileSync(bad, 'a,b\n1,2\n');
 await (await p.$('[data-testid=lb-file]')).uploadFile(bad); await wait(600);
 await ok('a wrong file gives a clear message, nothing changes', async () => { assert.match(await txt(p, 'lb-error'), /could not find watched\.csv/); assert.equal((await movies(p)).length, 0); });
+await p.close();
+
+console.log('B2. IMDB RATINGS EXPORT');
+p = await open({ shows: {}, movies: [], settings: { tmdbKey: 'TESTKEY' } });
+const imdb = path.join(OUT, 'ratings.csv');
+fs.writeFileSync(imdb, 'Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year,Genres,Num Votes,Release Date,Directors\n' +
+  'tt1375666,9,2020-03-22,Inception,Inception,https://www.imdb.com/title/tt1375666/,Movie,8.8,148,2010,"Action, Sci-Fi",2500000,2010-07-16,Christopher Nolan\n' +
+  'tt0903747,10,2021-01-01,Breaking Bad,Breaking Bad,https://www.imdb.com/title/tt0903747/,TV Series,9.5,49,2008,Drama,2000000,2008-01-20,\n');
+await (await p.$('[data-testid=lb-file]')).uploadFile(imdb); await wait(600);
+await ok('an IMDb ratings.csv is read: the film counts, the TV series is left out', async () => {
+  assert.match(await txt(p, 'lb-preview'), /1 IMDb show or episode is left out/);
+});
+await p.evaluate(() => document.querySelector('[data-testid=lb-start]').click()); await until(p, 'lb-done');
+await ok('Inception comes in on the day it was rated, IMDb 9 = 4.5 stars, matched on TMDB', async () => {
+  const m = await movies(p); assert.equal(m.length, 1); assert.equal(m[0].tmdbId, 1); assert.equal(m[0].rating, 4.5);
+  assert.match(m[0].watchedAt, /^2020-03-2[12]/);
+});
 await p.close();
 
 console.log('C. DESKTOP');

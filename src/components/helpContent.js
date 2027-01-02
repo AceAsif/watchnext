@@ -439,9 +439,10 @@ export const HELP_SECTIONS = [
       },
       {
         id: 'import',
-        q: 'Can I bring my history from Letterboxd or TV Time?',
+        q: 'Can I bring my history from Letterboxd, IMDb or TV Time?',
         a: [
           'Letterboxd: on letterboxd.com go to Settings → Import & Export → “Export your data”. Then in WatchNext open Settings → Import from Letterboxd and choose the zip file.',
+          'IMDb: on imdb.com open “Your ratings”, tap ⋯ → “Export”, and choose that CSV in Settings → Import from Letterboxd or IMDb. Films and ratings come in; shows are left out.',
           'TV Time: Settings → Import TV Time history has the steps.',
         ],
       },

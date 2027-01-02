@@ -3,6 +3,7 @@ import { csvRecords, csvKind, buildPlan, runImport, previewText, resultText } fr
 import { readZipTexts, isLetterboxdCsv } from './letterboxdZip.js';
 import { searchMovieParams, movieDetails, hasKey } from '../api/tmdb.js';
 import { importLetterboxd } from '../store/db.js';
+import { isImdbCsv, imdbToLetterboxd } from './imdbImportLogic.js';
 
 // State machine behind the Letterboxd card: idle -> preview -> running -> done.
 export function useLetterboxd() {
@@ -20,17 +21,26 @@ export function useLetterboxd() {
         else texts.push({ name: f.name, text: await f.text() });
       }
       const by = {};
+      let imdbSkipped = 0;
       for (const t of texts) {
+        if (isImdbCsv(t.text)) { // IMDb ratings export: its films go in as Letterboxd rows
+          const c = imdbToLetterboxd(csvRecords(t.text));
+          by.watched = [...(by.watched || []), ...c.watched];
+          by.ratings = [...(by.ratings || []), ...c.ratings];
+          imdbSkipped += c.skipped;
+          continue;
+        }
         const k = csvKind(t.name, t.text);
         if (k) by[k] = csvRecords(t.text);
       }
       if (!by.watched && !by.diary && !by.ratings && !by.watchlist) {
-        throw new Error('I could not find watched.csv, diary.csv, ratings.csv or watchlist.csv in that file. Choose the zip from Letterboxd, or those CSV files.');
+        throw new Error('I could not find watched.csv, diary.csv, ratings.csv or watchlist.csv in that file. Choose the zip from Letterboxd, those CSV files, or an IMDb ratings export.');
       }
       const plan = buildPlan(by);
       if (!plan.counts.films && !plan.counts.watchlist) throw new Error('That Letterboxd file has no films in it.');
       planRef.current = plan;
-      setSt({ phase: 'preview', counts: plan.counts, line: previewText(plan.counts), keyMissing: !hasKey() });
+      const skippedLine = imdbSkipped ? ` ${imdbSkipped.toLocaleString()} IMDb ${imdbSkipped === 1 ? 'show or episode is' : 'shows and episodes are'} left out (only films are imported).` : '';
+      setSt({ phase: 'preview', counts: plan.counts, line: previewText(plan.counts) + skippedLine, keyMissing: !hasKey() });
     } catch (e) {
       setSt({ phase: 'error', message: 'Import failed: ' + e.message });
     }
