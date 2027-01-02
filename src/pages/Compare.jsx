@@ -26,10 +26,10 @@ function Row({ it, friend, mode, onOpen, action }) {
       <span className="body">
         <span className="name">{it.n}</span>
         <span className="meta sd-mono">{meta}</span>
-        <span className="rates">
+        {mode === 'together' ? <span className="rates"><span className="r hot">On both watchlists</span></span> : <span className="rates">
           {mode !== 'you' && <span className={'r' + (it.theirsLoved || mode === 'they' ? ' hot' : '')}>{friend} {it.fav && !it.theirs ? '♥' : stars(it.theirs)}</span>}
           {mode !== 'they' && <span className={'r' + (it.mineLoved || mode === 'you' ? ' hot' : '')}>You {it.fav && !it.mine && mode === 'you' ? '♥' : stars(it.mine)}</span>}
-        </span>
+        </span>}
       </span>
     </>
   );
@@ -149,14 +149,15 @@ export default function Compare({ onBack, openShow }) {
     );
   };
 
-  const lists = res ? { they: res.theyLoved, both: res.both, you: res.youLoved } : null;
+  const lists = res ? { they: res.theyLoved, both: res.both, you: res.youLoved, together: res.together } : null;
   const fname = friend ? friend.name : '';
-  const TABS = res ? [['they', `${fname} loved`, res.theyLoved.length], ['both', 'Both watched', res.both.length], ['you', 'You loved', res.youLoved.length]] : [];
+  const TABS = res ? [['they', `${fname} loved`, res.theyLoved.length], ['both', 'Both watched', res.both.length], ['you', 'You loved', res.youLoved.length], ['together', 'Watch together', res.together.length]] : [];
   const rows = lists ? lists[tab] : [];
   const empty = {
     they: `Nothing new: you've seen everything ${fname} loved. Nice.`,
     both: `You haven't watched any of the same titles yet.`,
     you: `${fname} has seen everything you loved.`,
+    together: `Nothing on both your watchlists yet. (Files shared before this update don't include a watchlist: ask ${fname} to share again.)`,
   };
 
   return (
@@ -182,7 +183,7 @@ export default function Compare({ onBack, openShow }) {
       ) : (
       <section className="sd-card sd-pad sd-cmp-share" aria-label="Share and open files">
         <div className="sd-lbl">1 · Share yours</div>
-        <p className="sd-cmp-p">Makes a small file with your titles, ratings, ♥ and what you finished ({countLine(mine)}). No notes, dates or email.</p>
+        <p className="sd-cmp-p">Makes a small file with your titles, ratings, ♥, what you finished and your watchlist ({countLine(mine)}). No notes, dates or email.</p>
         <div className="sd-cmp-shareRow">
           <label className="sd-cmp-name">
             <span className="sd-lbl">Your name</span>

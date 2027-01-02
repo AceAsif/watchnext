@@ -11,7 +11,7 @@ const NOW = new Date('2026-10-24T10:00:00Z');
 const ME = { shows: {
   'tmdb:1': { tmdbId: 1, name: 'Dark', watched: W(['1x1', '1x2']), totalEpisodes: 2, status: 'Ended', rating: 5, poster: '/dark.jpg', notes: { '1x1': { text: 'secret' } } },
   'tmdb:2': { tmdbId: 2, name: 'Andor', watched: W(['1x1']), rating: 3, favourite: true },
-  'tmdb:3': { tmdbId: 3, name: 'Bluey', watched: {}, watchlist: true }, // watchlist only: not in the file
+  'tmdb:3': { tmdbId: 3, name: 'Bluey', watched: {}, watchlist: true }, // watchlist only: only in the file's wl
   'tmdb:4': { tmdbId: 4, name: 'Severance', watched: W(['1x1']), dropped: true, rating: 2 },
   'name:Old Show': { name: 'Old Show', watched: W(['1x1']), rating: 4.5 },
   'tmdb:9': { tmdbId: 9, name: 'Followed Not Started', followed: true, watched: {} },
@@ -31,7 +31,10 @@ t('the file holds only what was asked: titles, ratings, ♥, finished/dropped', 
   assert.deepEqual(f.shows.find((s) => s.n === 'Andor'), { id: 2, n: 'Andor', w: 1, r: 3, f: 1 });
   assert.equal(f.shows.find((s) => s.n === 'Severance').drop, 1);
   const txt = JSON.stringify(f);
-  for (const bad of ['secret', 'private', 'watchedAt', 'notes', '2026-01-01', 'Arrival', 'Bluey', 'email']) assert.ok(!txt.includes(bad), bad);
+  for (const bad of ['secret', 'private', 'watchedAt', 'notes', '2026-01-01', 'email']) assert.ok(!txt.includes(bad), bad);
+  // watchlist titles only go in `wl` (for Watch together), never as watched titles
+  const watched = JSON.stringify({ shows: f.shows, movies: f.movies });
+  for (const wl of ['Arrival', 'Bluey']) assert.ok(!watched.includes(wl) && f.wl.some((w) => w.n === wl), wl);
 });
 t('a show TMDB calls running counts as finished once you marked it finished', () => {
   const ep = { at: '2026-01-02T00:00:00Z', min: 40, n: 1 };

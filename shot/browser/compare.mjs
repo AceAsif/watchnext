@@ -8,7 +8,7 @@ import { workPath, browserFile, APP_DIST } from '../../tests/paths.mjs';
 import { launchBrowser } from './launch.mjs';
 
 // Compare with a friend: Stats → Friends opens the page; "Share mine" saves a small file
-// (titles, ratings, ♥, finished only); "Open a friend's file" reads one, kept on this device;
+// (titles, ratings, ♥, finished and your watchlist); "Open a friend's file" reads one, kept on this device;
 // taste match, They loved / Both watched / You loved, ＋ Watchlist, open a show, replace by name,
 // two-tap remove, bad files, Back/Esc, phone + desktop. TMDB mocked.
 const PORT = 4244;
@@ -32,7 +32,7 @@ const STATE = () => ({ shows: {
   { tmdbId: 12, name: 'Dune', status: 'watched', rating: 3, year: '2021', watchedAt: '2026-02-01T00:00:00Z' },
 ], settings: { tmdbKey: 'TESTKEY' } });
 
-const ROB = (extra = []) => ({ kind: 'watchnext-compare', v: 1, name: 'Rob', at: '2026-10-20T08:00:00.000Z', shows: [
+const ROB = (extra = []) => ({ kind: 'watchnext-compare', v: 1, name: 'Rob', at: '2026-10-20T08:00:00.000Z', wl: [{ k: 'tv', id: 3, n: 'Bluey' }, { k: 'mv', id: 99, n: 'Not on mine' }], shows: [
   { id: 1, n: 'Dark', w: 26, r: 4.5, done: 1 },
   { id: 2, n: 'Andor', w: 12, r: 2 },
   { id: 3, n: 'Bluey', w: 50, r: 5 },
@@ -116,7 +116,8 @@ await ok('"Share mine" saves a dated file with only titles, ratings, ♥ and fin
   assert.equal(j.kind, 'watchnext-compare'); assert.equal(j.name, 'Asif 1/2');
   assert.deepEqual(j.shows.map((s) => s.n).sort(), ['Andor', 'Dark', 'Slow Horses']);
   const txt = JSON.stringify(j);
-  for (const bad of ['secret', 'watchedAt', 'Bluey', 'TESTKEY', '2026-01-01']) assert.ok(!txt.includes(bad), bad);
+  for (const bad of ['secret', 'watchedAt', 'TESTKEY', '2026-01-01']) assert.ok(!txt.includes(bad), bad);
+  assert.ok(!JSON.stringify(j.shows).includes('Bluey') && j.wl.some((w) => w.n === 'Bluey'), 'a watchlist show is only in wl');
 });
 await ok('your name is remembered on this device', async () => {
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('watchnext-friends-v1')).me), 'Asif 1/2');
@@ -138,8 +139,14 @@ await ok('taste match from titles you both rated (Dark, Andor, Heat, Dune)', asy
   assert.match(await p.evaluate(() => document.querySelector('.sd-cmp-head').innerText), /From 4 titles you've both rated/);
   assert.match(await p.evaluate(() => document.querySelector('.sd-cmp-head').innerText), /file from 20 Oct/);
 });
-await ok('tabs: Rob loved · Both watched · You loved, with counts', async () => {
-  assert.deepEqual(await tabs(p), ['Rob loved3', 'Both watched4', 'You loved1']);
+await ok('tabs: Rob loved · Both watched · You loved · Watch together, with counts', async () => {
+  assert.deepEqual(await tabs(p), ['Rob loved3', 'Both watched4', 'You loved1', 'Watch together1']);
+});
+await ok('Watch together: Bluey is on both watchlists', async () => {
+  await p.evaluate(() => [...document.querySelectorAll('.sd-cmp-tabs [role=tab]')].find((b) => b.textContent.startsWith('Watch together')).click()); await wait(300);
+  assert.deepEqual(await rowNames(p), ['Bluey']);
+  assert.match(await p.evaluate(() => document.querySelector('.sd-cmp-row').innerText), /On both watchlists/);
+  await p.evaluate(() => [...document.querySelectorAll('.sd-cmp-tabs [role=tab]')].find((b) => b.textContent.startsWith('Rob loved')).click()); await wait(300);
 });
 await ok('Rob loved: highest rated first (Arrival 4½, The Bear 4); Bluey (on your watchlist) last; not Meh Show', async () => {
   assert.deepEqual(await rowNames(p), ['Arrival', 'The Bear', 'Bluey']);
@@ -179,7 +186,7 @@ await upload(p, writeJson('rob2.json', ROB([{ id: 5, n: 'Slow Horses', w: 6, r: 
 await ok('a new file from Rob replaces the old one (no second Rob)', async () => {
   assert.match(await msg(p), /Updated Rob’s file/);
   assert.equal(await p.evaluate(() => document.querySelectorAll('.sd-cmp-friends button').length), 1);
-  assert.deepEqual(await tabs(p), ['Rob loved3', 'Both watched5', 'You loved0']); // the 3 are now all on your watchlist
+  assert.deepEqual(await tabs(p), ['Rob loved3', 'Both watched5', 'You loved0', 'Watch together1']); // the 3 are now all on your watchlist
 });
 await upload(p, writeJson('sam.json', { kind: 'watchnext-compare', v: 1, name: 'Sam', shows: [{ id: 1, n: 'Dark', w: 1, r: 1 }], movies: [] }));
 await ok('with a friend added, the share card is compact (two buttons and "Shares as …")', async () => {
