@@ -7,6 +7,7 @@ import YearInReview from '../components/YearInReview.jsx';
 import MonthInReview from '../components/MonthInReview.jsx';
 import MonthVsLastYear from '../components/MonthVsLastYear.jsx';
 import GoalsCard from '../components/GoalsCard.jsx';
+import WeeklyBudget from '../components/WeeklyBudget.jsx';
 import { cardGoals } from '../components/goalsLogic.js';
 import { platformById } from '../components/PlatformPicker.jsx';
 import Heatmap from '../components/Heatmap.jsx';
@@ -488,6 +489,7 @@ export default function Stats({ onOpenNotes, onOpenCompare, startTab = 'Overview
           )}
         </Section>
         {/* In the left column on desktop, under All time, so it isn't empty beside the long review cards; same order on the phone. */}
+        <WeeklyBudget shows={state.shows} movies={state.movies} today={todayIso} />
         <GoalsCard year={goalYear} goals={state.goals} actualsOf={actualsOf} today={todayIso} streak={{ current: base.currentStreak, longest: base.longestStreak }} />
       </div>
       <div className="sd-stack">

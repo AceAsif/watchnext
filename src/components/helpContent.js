@@ -311,6 +311,11 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'week-budget',
+        q: 'Can I set a weekly time budget?',
+        a: ['Yes. Stats → Overview → “Weekly time budget”: type the hours you want to watch in a week (say 8) and tap “Set”. A bar shows how much you have watched since Monday and how much is left. It is saved on this device only.'],
+      },
+      {
         id: 'review',
         q: 'What are Year in review and Month in review?',
         a: [
