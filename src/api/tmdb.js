@@ -54,6 +54,11 @@ export function movieDetails(tmdbId) {
   return get(`/movie/${tmdbId}`);
 }
 
+// Release dates per country (release radar): { results: [{ iso_3166_1, release_dates: [{ type, release_date }] }] }.
+export function movieReleaseDates(tmdbId) {
+  return get(`/movie/${tmdbId}/release_dates`);
+}
+
 // A movie collection (e.g. "Harry Potter Collection"): { id, name, poster_path, parts: [movies] }.
 export function movieCollection(collectionId) {
   return get(`/collection/${collectionId}`);

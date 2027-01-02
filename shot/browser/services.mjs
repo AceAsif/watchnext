@@ -89,7 +89,7 @@ const prefsOf = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('watchne
 const status = (p) => p.evaluate(() => { const s = document.querySelector('[data-testid=services-status]'); return s ? s.innerText.replace(/\s+/g, ' ').trim() : null; });
 const rows = (p) => p.evaluate(() => [...document.querySelectorAll('.sd-mrow')].map((r) => [(r.querySelector('.sd-mrow-name') || {}).textContent, (r.querySelector('.sd-svc-meta') || {}).textContent || '']));
 const rowNames = async (p) => (await rows(p)).map((r) => r[0]).sort();
-const headers = (p) => p.evaluate(() => [...document.querySelectorAll('.sd-sec2-head .sd-lbl')].map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
+const headers = (p) => p.evaluate(() => [...document.querySelectorAll('.sd-sec2:not(.sd-radar) .sd-sec2-head .sd-lbl')].map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
 const toggle = (p) => p.evaluate(() => document.querySelector('button.sd-svctoggle').click());
 const toggleOn = (p) => p.evaluate(() => document.querySelector('button.sd-svctoggle').getAttribute('aria-pressed') === 'true');
 const clickText = (p, label, sel = 'button') => p.evaluate((t, s) => { const el = [...document.querySelectorAll(s)].find((e) => (e.getAttribute('aria-label') || e.textContent).trim().includes(t)); if (!el) throw new Error('no element: ' + t); el.click(); }, label, sel);

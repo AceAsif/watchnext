@@ -245,6 +245,11 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'release-radar',
+        q: 'When can I watch a watchlist film at home?',
+        a: ['Watchlist → “Release radar”. Tap “Check release dates” and it lists the films on your watchlist that come out digitally (to rent, buy or stream) soon or did in the last two weeks, with the date for your region (or the US date when your region has none).'],
+      },
+      {
         id: 'queue-time',
         q: 'How long will my watchlist take?',
         a: ['Watchlist → Queue shows the total time to finish it at your usual pace. Sort by “Quickest first” to find short ones.'],
