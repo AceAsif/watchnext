@@ -36,7 +36,7 @@ Plan items that turned out to be built already, or covered by another feature:
 - 18 (Season premiere list): skipped: covered by On the way, and by the Clean up / Duplicates cards
 - 20 (Library health report): skipped: covered by On the way, and by the Clean up / Duplicates cards
 
-## Built, PR open (6)
+## Built, PR open (7)
 
 Built and tested, waiting for review. Nothing here is merged.
 
@@ -48,8 +48,9 @@ Built and tested, waiting for review. Nothing here is merged.
 | #29 | Limit TMDB retries on too many requests | 47 | 2027-01-01 |
 | #30 | Add Copy app info button for bug reports | 49 | 2027-01-01 |
 | #31 | Add a catch-up plan to the show page | 21 | 2027-01-01 |
+| #39 | Show today's new episodes on the app icon | 12 | 2027-01-02 |
 
-## Remaining planned (38)
+## Remaining planned (37)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -59,7 +60,6 @@ Built and tested, waiting for review. Nothing here is merged.
 | 5 | Netflix history import | Imports Netflix's "viewing activity" CSV | M | none (file) |
 | 6 | IMDb ratings import | Imports the IMDb ratings CSV export | M | none (file) |
 | 11 | Ratings grid | A heat grid of episode ratings by season | M | Uses existing episode scores |
-| 12 | App icon badge | The home-screen icon shows the number of new episodes today (Badging API) | S | iOS 16.4+ only, updates only when opened |
 | 13 | Share-to-WatchNext | Android share sheet → add a title (Web Share Target) | M | Android Chrome only, not iPhone |
 | 14 | Bulk actions | Multi-select in the library: drop, unfollow, add to a list | M | - |
 | 15 | Split db.js / ui.css | Break the two huge files into modules (handover risk area) | L | No behaviour change. Big diff |
