@@ -19,7 +19,16 @@ import { notifyError, reason } from './appDialogs.js';
 //   big, sub        headline and optional small line under it ("2026", "September" + "2026 · so far")
 //   imageCaption    small caption on the saved image
 //   fileName, shareTitle, shareLine, errorLabel
-export default function RecapSection({ title, className, select, data, big, sub, imageCaption, fileName, shareTitle, shareLine, errorLabel }) {
+// printable: adds a "Print" button that prints only this card (Year in review). See "Print one card" in ui.css.
+export function printCard() {
+  const root = document.documentElement;
+  root.setAttribute('data-print', '');
+  const done = () => { root.removeAttribute('data-print'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+}
+
+export default function RecapSection({ title, className, select, data, big, sub, imageCaption, fileName, shareTitle, shareLine, errorLabel, printable = false }) {
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const delta = deltaLine(data);
@@ -54,7 +63,7 @@ export default function RecapSection({ title, className, select, data, big, sub,
       className={className}
       right={<YearSelect id={select.id} label={select.label} value={select.value} onChange={select.onChange} options={select.options} />}
     >
-      <div className="sd-card sd-yir">
+      <div className="sd-card sd-yir" data-print-me={printable ? '' : undefined}>
         <div className="sd-yir-top">
           <span className="sd-yir-year">{big}</span>
           {sub ? <span className="sd-yir-sub sd-mono">{sub}</span> : null}
@@ -124,6 +133,7 @@ export default function RecapSection({ title, className, select, data, big, sub,
         <button className="sd-btn" type="button" onClick={downloadImage} disabled={saving}>
           {saving ? 'Rendering…' : 'Save image'}
         </button>
+        {printable && <button className="sd-btn" type="button" onClick={printCard} data-testid="print-card">Print</button>}
       </div>
     </Section>
   );

@@ -25,6 +25,7 @@ export default function YearInReview({ data, years, onYear }) {
       shareTitle="WatchNext — Year in Review"
       shareLine={shareLine}
       errorLabel="Year in review"
+      printable
     />
   );
 }
