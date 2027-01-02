@@ -34,6 +34,7 @@ import {
   JUST_MARKED_MS,
 } from '../components/upnextLogic.js';
 import { onThisDay, yearsAgo } from '../components/onThisDayLogic.js';
+import { anniversaries, anniversaryLine } from '../components/anniversaryLogic.js';
 import { staleShows, readKept, keepShow } from '../components/staleLogic.js';
 
 // Up Next — the "v2" layout from the Claude Design round: today's date, a
@@ -199,6 +200,7 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
   );
   const agenda = useMemo(() => groupAgenda(items, today), [items, today]);
   const memories = useMemo(() => onThisDay(state.shows, state.movies, today), [state.shows, state.movies, today]);
+  const annivs = useMemo(() => anniversaries(state.shows, today), [state.shows, today]);
   const [kept, setKept] = useState(readKept); // "Still watching?" Keep choices, device-only
   const stale = useMemo(() => staleShows(cont, today, lastWatchDate, kept), [cont, today, kept]);
 
@@ -312,6 +314,20 @@ export default function UpNext({ openShow, startTonight = false, onStartedTonigh
 
       {/* New films / shows from people you follow (hidden when you follow nobody) */}
       <PeopleNews state={state} openShow={openShow} />
+
+      {/* Anniversaries: N years since you started a favourite (hidden when none) */}
+      {annivs.length > 0 && (
+        <section className="sd-sec sd-anniv" aria-label="Anniversaries">
+          <span className="sd-lbl">Anniversary</span>
+          <div className="sd-card">
+            {annivs.map((a) => (
+              <button key={a.id} type="button" className="sd-otd-row" onClick={() => openShow(a.id)}>
+                <span className="sd-otd-what"><strong>🎉 {anniversaryLine(a)}</strong></span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* On this day: what you watched on today's date in earlier years (hidden when nothing) */}
       {memories.length > 0 && (

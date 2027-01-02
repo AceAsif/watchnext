@@ -96,6 +96,9 @@ Built and tested, waiting for review. Nothing here is merged.
 
 - The catch-up plan date is not saved (marked `shortcut:` in the code).
 - A `Retry-After` header given as a date (not seconds) falls back to the 1.5 / 3 / 6 s waits.
+- What's new (#38): in `npm run dev` (React StrictMode) the start check runs twice, so the sheet may not show in dev.
+- Print (#42): if a browser never fires `afterprint`, the print marker stays until reload.
+- Genre filter (#40): device-only; Tonight and Movie night don't use it.
 
 ## Improvements needed (bugs, audit findings, tech debt)
 

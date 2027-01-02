@@ -274,6 +274,11 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'anniversary',
+        q: 'What is “Anniversary” on Up Next?',
+        a: ['On the day you started a favourite show (♥) one or more years ago, Up Next says so, for example “1 year since you started Dark ♥”. Tap it to open the show. Days that only hold a big import are not counted.'],
+      },
+      {
         id: 'notifications',
         q: 'Does WatchNext send notifications or reminders for new episodes?',
         a: [
