@@ -10,6 +10,8 @@
 //
 // Keep it simple: short sentences, plain words, the real button names in “quotes”.
 
+import { WHATS_NEW } from './whatsNewLogic.js';
+
 export const HELP_SECTIONS = [
   {
     id: 'start',
@@ -32,6 +34,12 @@ export const HELP_SECTIONS = [
           'Movie: “Watched it” logs it as watched today. “＋ Watchlist” saves it for later.',
           'You can also use “＋ Add” on the Shows or Movies tab.',
         ],
+      },
+      {
+        id: 'whats-new',
+        q: 'What’s new?',
+        a: ['After an update WatchNext shows a short “What’s new” list once. The latest one:'],
+        steps: WHATS_NEW.items,
       },
       {
         id: 'mark',

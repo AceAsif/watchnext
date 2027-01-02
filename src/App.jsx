@@ -3,6 +3,8 @@ import UpNext from './pages/UpNext.jsx';
 import ShowDetail from './pages/ShowDetail.jsx';
 import { initCloudSync } from './store/cloud.js';
 import { followWatchedShows } from './store/db.js';
+import { Sheet } from './components/ui.jsx';
+import { WHATS_NEW, whatsNewOnStart } from './components/whatsNewLogic.js';
 import Shows from './pages/Shows.jsx';
 import Movies from './pages/Movies.jsx';
 import Watchlist from './pages/Watchlist.jsx';
@@ -114,6 +116,8 @@ export default function App() {
   }, []);
 
   const openShow = (id) => setShowOpen(id);
+  // "What's new": once after an update (whatsNewLogic.js).
+  const [whatsNew, setWhatsNew] = useState(() => whatsNewOnStart(window.localStorage));
   const closeShow = () => setShowOpen(null);
   const [keysOpen, setKeysOpen] = useState(false);
   // Help & FAQ (Settings → Help & FAQ, or the keyboard list's link). `at` = section to open at.
@@ -204,6 +208,10 @@ export default function App() {
         </>
       )}
 
+      <Sheet open={whatsNew} title="What’s new" subtitle="In this update" onClose={() => setWhatsNew(false)}>
+        <ul className="sd-whatsnew" data-testid="whats-new">{WHATS_NEW.items.map((t) => <li key={t}>{t}</li>)}</ul>
+        <button type="button" className="sd-btn primary" style={{ width: '100%', marginTop: 12 }} onClick={() => setWhatsNew(false)}>Got it</button>
+      </Sheet>
       <AccountSwitchSheet />
       <DialogHost />
       <ShortcutsSheet open={keysOpen} onClose={() => setKeysOpen(false)} onOpenHelp={() => openHelp('shortcuts')} />
