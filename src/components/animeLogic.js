@@ -149,6 +149,12 @@ export function nextEpisodeInfo(next, nowMs = Date.now()) {
   return { episode: next.episode, at, past: false, rel };
 }
 
+// Show page countdown under "Anime details": "Next: episode 5 in 3 d", or null (none, or already out).
+export function countdownLine(next, nowMs = Date.now()) {
+  const n = nextEpisodeInfo(next, nowMs);
+  return n && !n.past ? `Next: episode ${n.episode} ${n.rel}` : null;
+}
+
 // "Updated today / yesterday / 3 days ago" for the cached snapshot.
 export function ageLabel(syncedAt, nowMs = Date.now()) {
   const t = Date.parse(syncedAt);

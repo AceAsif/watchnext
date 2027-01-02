@@ -63,7 +63,7 @@ import { stampForDay, fixedToast, watchedList } from '../components/watchDatesLo
 import { normalizeProviders, needsCheck } from '../components/servicesLogic.js';
 import WatchLinks from '../components/WatchLinks.jsx';
 import { isFinishedShow, becomesFinished, canMarkFinished } from '../components/finishCardLogic.js';
-import { looksLikeAnime, altTitles, summaryLine } from '../components/animeLogic.js';
+import { looksLikeAnime, altTitles, summaryLine, countdownLine } from '../components/animeLogic.js';
 import { Bar, Chevron, Sheet } from '../components/ui.jsx';
 import { useSpoilerShield, isShielded, epTitle } from '../components/spoilerShield.js';
 import {
@@ -865,6 +865,9 @@ export default function ShowDetail({ id, onBack }) {
               <span className="sd-ell" style={{ fontSize: 12, color: 'var(--text-dim)' }}>
                 {anime ? `AniList · ${summaryLine(anime)}` : 'Link to AniList for titles and episode info'}
               </span>
+              {anime && countdownLine(anime.next) && (
+                <span className="sd-mono" data-testid="anime-countdown" style={{ fontSize: 12, color: 'var(--amber)' }}>{countdownLine(anime.next)}</span>
+              )}
             </span>
             {!anime && (
               <span className="sd-mono" style={{ fontSize: 11, color: 'var(--amber)' }}>LINK</span>

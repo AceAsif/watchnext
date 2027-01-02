@@ -97,6 +97,12 @@ await t('nextEpisodeInfo: minutes / hours / days buckets', () => {
   assert.equal(L.nextEpisodeInfo(at(3 * 86400000), NOWMS).rel, 'in 3 d');
   assert.equal(L.nextEpisodeInfo(at(1000), NOWMS).rel, 'in 1 min');
 });
+await t('countdownLine: "Next: episode 5 in 3 d"; nothing when out already or missing', () => {
+  const at = (ms) => ({ episode: 5, at: new Date(NOWMS + ms).toISOString() });
+  assert.equal(L.countdownLine(at(3 * 86400000), NOWMS), 'Next: episode 5 in 3 d');
+  assert.equal(L.countdownLine(at(-1000), NOWMS), null);
+  assert.equal(L.countdownLine(null, NOWMS), null);
+});
 await t('nextEpisodeInfo: stale date says past (no negative countdown); bad input => null', () => {
   const p = L.nextEpisodeInfo({ episode: 5, at: new Date(NOWMS - 1000).toISOString() }, NOWMS); assert.deepEqual([p.past, p.rel], [true, null]);
   for (const v of [null, undefined, {}, { episode: 1, at: 'nope' }]) assert.equal(L.nextEpisodeInfo(v, NOWMS), null);
