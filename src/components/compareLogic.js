@@ -63,7 +63,15 @@ export function buildCompareFile(state, name, now = new Date()) {
     if (r) row.r = r;
     films.set(k, row);
   }
-  return { kind: FILE_KIND, v: FILE_VERSION, name: str(name, MAX_NAME) || 'A friend', at: now.toISOString(), shows, movies: [...films.values()] };
+  // Your watchlist (shows and planned films), for "Watch together". Older files have no `wl`.
+  const wl = [];
+  for (const sh of Object.values((state && state.shows) || {})) {
+    if (sh && sh.name && sh.watchlist === true) wl.push({ k: 'tv', id: cleanId(sh.tmdbId), n: str(sh.name), ...(sh.poster ? { p: str(sh.poster, 120) } : {}) });
+  }
+  for (const m of (state && state.movies) || []) {
+    if (m && m.name && m.status === 'planned') wl.push({ k: 'mv', id: cleanId(m.tmdbId), n: str(m.name), ...(m.year ? { y: str(String(m.year), 4) } : {}), ...(m.poster ? { p: str(m.poster, 120) } : {}) });
+  }
+  return { kind: FILE_KIND, v: FILE_VERSION, name: str(name, MAX_NAME) || 'A friend', at: now.toISOString(), shows, movies: [...films.values()], wl };
 }
 
 export const fileName = (name, now = new Date()) =>
@@ -106,8 +114,16 @@ export function parseCompareFile(raw) {
     if (Number.isInteger(m.x) && m.x > 1) row.x = m.x;
     movies.push(row);
   }
+  const wl = [];
+  for (const w of list(j.wl)) {
+    if (!w || typeof w !== 'object' || !str(w.n) || (w.k !== 'tv' && w.k !== 'mv')) continue;
+    const row = { k: w.k, id: cleanId(w.id), n: str(w.n) };
+    if (/^\d{4}$/.test(String(w.y || ''))) row.y = String(w.y);
+    if (str(w.p, 120).startsWith('/')) row.p = str(w.p, 120);
+    wl.push(row);
+  }
   const at = Number.isFinite(Date.parse(j.at)) ? new Date(j.at).toISOString() : null;
-  return { name: str(j.name, MAX_NAME) || 'A friend', at, shows, movies };
+  return { name: str(j.name, MAX_NAME) || 'A friend', at, shows, movies, wl };
 }
 
 export const isLoved = (it) => (it.r || 0) >= LOVED_AT || it.f === 1;
@@ -121,6 +137,7 @@ const watchedShow = (s) => (s.w || 0) > 0;
  *   theyLoved: they loved, you haven't watched  [{ …, theirs, onWatchlist, inLibrary }]
  *   youLoved:  you loved, they haven't watched  [{ …, mine }]
  *   match:     { pct, n } taste match from titles you've both rated (pct null under MIN_SHARED_RATINGS)
+ *   together:  on both your watchlists (theirs from the file's `wl`)  [{ kind, key, id, n, p, y }]
  * }
  */
 export function compareLibraries(mine, theirs, extra = {}) {
@@ -169,7 +186,12 @@ export function compareLibraries(mine, theirs, extra = {}) {
   const rated = both.filter((x) => x.mine > 0 && x.theirs > 0);
   const avgDiff = rated.length ? rated.reduce((s, x) => s + Math.abs(x.mine - x.theirs), 0) / rated.length : 0;
   const pct = rated.length >= MIN_SHARED_RATINGS ? Math.round(100 * (1 - avgDiff / 4.5)) : null;
-  return { both, theyLoved, youLoved, match: { pct, n: rated.length } };
+  // shortcut: matched by key only (TMDB id, else name); a title linked on one side only is missed.
+  const together = ((theirs && theirs.wl) || [])
+    .map((w) => ({ kind: w.k === 'tv' ? 'show' : 'movie', key: w.k === 'tv' ? showKey(w) : movieKey(w), id: w.id || null, n: w.n, p: w.p || null, y: w.y || null }))
+    .filter((w) => wl.has(w.key))
+    .sort(byName2);
+  return { both, theyLoved, youLoved, match: { pct, n: rated.length }, together };
 }
 
 // Keys on your watchlist (shows marked watchlist, planned films) and shows in your library.
@@ -187,7 +209,7 @@ export function myExtras(state) {
   return { watchlist, library };
 }
 
-// ---- friends kept on this device: { me: 'name', friends: [{ id, name, at, added, shows, movies }] }
+// ---- friends kept on this device: { me: 'name', friends: [{ id, name, at, added, shows, movies, wl }] }
 export const FRIENDS_KEY = 'watchnext-friends-v1';
 export function loadFriends(storage) {
   try {
@@ -203,7 +225,7 @@ export function saveFriends(storage, data) {
 export function addFriend(data, parsed, now = new Date()) {
   const same = (f) => normName(f.name) === normName(parsed.name);
   const old = data.friends.find(same);
-  const rec = { id: old ? old.id : `f${now.getTime().toString(36)}`, name: parsed.name, at: parsed.at, added: now.toISOString(), shows: parsed.shows, movies: parsed.movies };
+  const rec = { id: old ? old.id : `f${now.getTime().toString(36)}`, name: parsed.name, at: parsed.at, added: now.toISOString(), shows: parsed.shows, movies: parsed.movies, wl: parsed.wl || [] };
   return { data: { ...data, friends: [rec, ...data.friends.filter((f) => !same(f))] }, replaced: !!old, id: rec.id };
 }
 export const removeFriend = (data, id) => ({ ...data, friends: data.friends.filter((f) => f.id !== id) });
