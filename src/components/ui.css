@@ -2243,3 +2243,18 @@ button.sd-cmp-main:focus-visible { outline: 2px solid var(--amber); outline-offs
 .sd-stale-name { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center;
   background: none; border: 0; padding: 0; color: var(--text); text-align: left; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .sd-stale-name small { color: var(--text-dim); font-size: 13px; }
+
+/* Ratings grid (EpisodeRatings.jsx, "Grid" view): a heat cell per episode */
+.sd-epgrid { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.sd-epgrid-row { display: flex; align-items: flex-start; gap: 10px; }
+.sd-epgrid-s { flex-shrink: 0; width: 30px; font-size: 12px; color: var(--text-dim); line-height: 26px; }
+.sd-epgrid-cells { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.sd-epgrid-c { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 5px; font: 600 10px var(--font-mono); color: #111; background: var(--bg-raise); border: 1px solid var(--line); box-sizing: border-box; }
+.sd-epgrid-c.h1 { background: #5b3a3a; color: #f3e6e6; border-color: transparent; }
+.sd-epgrid-c.h2 { background: #7a5434; color: #f7ecdf; border-color: transparent; }
+.sd-epgrid-c.h3 { background: #9c7a2e; border-color: transparent; }
+.sd-epgrid-c.h4 { background: #c99232; border-color: transparent; }
+.sd-epgrid-c.h5 { background: var(--amber); border-color: transparent; }
+.sd-epgrid-key { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+.sd-epgrid-key .sd-epgrid-c { width: 12px; height: 12px; margin-left: 6px; }
+

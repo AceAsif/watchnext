@@ -105,6 +105,15 @@ await ok('dots climb with the rating: the 5-star dot is highest, the 2-star dot 
   assert.ok(ys[1] < ys[0] && ys[0] < ys[2], JSON.stringify(ys));
 });
 
+await ok('Grid view: a heat cell per episode of season 1, rated ones coloured', async () => {
+  await p.evaluate(() => [...document.querySelectorAll('[aria-label="Ratings view"] button')].find((b) => b.textContent === 'Grid').click()); await wait(300);
+  const g = await p.evaluate(() => { const el = document.querySelector('[data-testid=ratings-grid]'); return { cells: el.querySelectorAll('.sd-epgrid-row [role=cell]').length, hot: [...el.querySelectorAll('.sd-epgrid-row [role=cell]')].map((c) => c.className.split(' h')[1]).slice(0, 4).join(','), lines: !!document.querySelector('.sd-epr-season') }; });
+  assert.equal(g.cells, 10); assert.equal(g.hot, '5,5,2,0'); assert.equal(g.lines, false);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false);
+});
+await p.evaluate(() => document.querySelector('[data-testid=ratings-grid]').scrollIntoView()); await p.screenshot({ path: path.join(OUT, 'ratings_grid.png') });
+await p.evaluate(() => [...document.querySelectorAll('[aria-label="Ratings view"] button')].find((b) => b.textContent === 'Lines').click()); await wait(300);
+
 console.log('C. CHANGE, CLEAR, KEEP');
 await openSheet(p, 'S1E3'); await star(p, 2);
 await ok('tapping the current star again clears the rating', async () => {
