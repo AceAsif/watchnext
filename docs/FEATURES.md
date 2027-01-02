@@ -36,7 +36,7 @@ Plan items that turned out to be built already, or covered by another feature:
 - 18 (Season premiere list): skipped: covered by On the way, and by the Clean up / Duplicates cards
 - 20 (Library health report): skipped: covered by On the way, and by the Clean up / Duplicates cards
 
-## Built, PR open (6)
+## Built, PR open (7)
 
 Built and tested, waiting for review. Nothing here is merged.
 
@@ -48,8 +48,9 @@ Built and tested, waiting for review. Nothing here is merged.
 | #29 | Limit TMDB retries on too many requests | 47 | 2027-01-01 |
 | #30 | Add Copy app info button for bug reports | 49 | 2027-01-01 |
 | #31 | Add a catch-up plan to the show page | 21 | 2027-01-01 |
+| #48 | Save Up Next posters for offline use | 27 | 2027-01-02 |
 
-## Remaining planned (38)
+## Remaining planned (37)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -70,7 +71,6 @@ Built and tested, waiting for review. Nothing here is merged.
 | 24 | Watched with | Tag who you watched with; a "shows with Mum" list | M | - |
 | 25 | More imports | Import Trakt and Simkl export files | M | none (files) |
 | 26 | Trakt export | Export in Trakt's file format | S | - |
-| 27 | Flight mode | Cache Up Next posters for offline use | S | Storage |
 | 28 | Mark next key | "N" marks the next episode on desktop | S | - |
 | 29 | Fix dates for a season | Set one date for a whole imported season | S | - |
 | 30 | Duplicate shows | Finds the same show saved twice | S | - |
