@@ -12,6 +12,8 @@ import { animeRecommendations } from '../api/anilist.js';
 import { createSeenTracker, SEEN_RATIO } from './seenTracker.js';
 import { loadCache, saveCache, progressText, genreLabel } from './tasteLogic.js';
 import { hiddenKeySet, hiddenList } from './hiddenLogic.js';
+import { readNoGenres, toggleNoGenre, blockedByGenre } from './noGenresLogic.js';
+import { GENRE_LABEL } from './tasteLogic.js';
 import { trailerUrl } from './movieNightLogic.js';
 import { Empty } from './LibraryUI.jsx';
 import MovieNightSheet from './MovieNightSheet.jsx';
@@ -132,9 +134,11 @@ export default function Discover() {
   // Hidden or already-added titles drop out straight away, including ones hidden on another device.
   const hiddenNow = useMemo(() => hiddenKeySet(state.hidden), [state.hidden]);
   const owned = useMemo(() => ownedKeys(state), [state.shows, state.movies]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [noGenres, setNoGenres] = useState(() => readNoGenres(window.localStorage)); // "Never suggest" genres
+  const [noGenresOpen, setNoGenresOpen] = useState(false);
   const rows = useMemo(() => (run ? run.rows : [])
-    .map((r) => ({ ...r, items: r.items.filter((c) => !hiddenNow.has(c.key) && (!owned.has(c.key) || added[c.key])) }))
-    .filter((r) => r.items.length > 0), [run, hiddenNow, owned, added]);
+    .map((r) => ({ ...r, items: r.items.filter((c) => !hiddenNow.has(c.key) && !blockedByGenre(c, noGenres) && (!owned.has(c.key) || added[c.key])) }))
+    .filter((r) => r.items.length > 0), [run, hiddenNow, owned, added, noGenres]);
   const hiddenCount = useMemo(() => hiddenList(state.hidden).length, [state.hidden]);
   const rootRef = useRef(null);
   const seen = useSeenCards(rootRef, rows);
@@ -296,6 +300,24 @@ export default function Discover() {
           </div>
         </section>
       ))}
+
+      {run && !busy && (
+        <div className="sd-disc-foot">
+          <button type="button" className="sd-linkbtn" aria-expanded={noGenresOpen} onClick={() => setNoGenresOpen(!noGenresOpen)} data-testid="nogenres-open">
+            Never suggest some genres{noGenres.length ? ` (${noGenres.length} off)` : ''}
+          </button>
+          {noGenresOpen && (
+            <div className="sd-nchips" role="group" aria-label="Never suggest these genres" style={{ marginTop: 8 }}>
+              {Object.entries(GENRE_LABEL).map(([k, label]) => (
+                <button key={k} type="button" className={'sd-nchip words' + (noGenres.includes(k) ? ' on' : '')} aria-pressed={noGenres.includes(k)}
+                  onClick={() => setNoGenres((l) => toggleNoGenre(window.localStorage, l, k))}>
+                  {noGenres.includes(k) ? '✕ ' : ''}{label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {hiddenCount > 0 && run && !busy && (
         <p className="sd-sub sd-disc-foot" data-testid="disc-hidden">

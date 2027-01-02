@@ -385,4 +385,22 @@ await ok('desktop: bigger cards, no page overflow', async () => {
 ({ page: p } = await open(LIB(), { w: 320, h: 700 })); await toDiscover(p); await done(p);
 await ok('320px wide: no sideways page scroll', async () => assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false)); await p.close();
 
+// ============================================================ 8. never suggest some genres
+console.log('8. never suggest genres');
+({ page: p } = await open(LIB())); await toDiscover(p); await done(p);
+const names = async () => (await rowsOf(p)).flatMap((r) => r.items.map((i) => i.name));
+await ok('before: drama titles are suggested', async () => assert.ok((await names()).includes('Maniac')));
+await p.evaluate(() => document.querySelector('[data-testid=nogenres-open]').click()); await wait(300);
+await p.evaluate(() => [...document.querySelectorAll('[aria-label="Never suggest these genres"] button')].find((b) => b.textContent === 'Drama').click()); await wait(400);
+await ok('Drama turned off: no drama titles left, the setting is saved', async () => {
+  const n = await names(); assert.ok(!n.includes('Maniac') && !n.includes('Severance'), n.join(','));
+  assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('watchnext-discover-nogenres-v1'))), ['drama']);
+  assert.match(await p.evaluate(() => document.querySelector('[data-testid=nogenres-open]').textContent), /1 off/);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false);
+});
+await p.screenshot({ path: `${OUT}/nogenres.png` });
+await p.evaluate(() => [...document.querySelectorAll('[aria-label="Never suggest these genres"] button')].find((b) => /Drama/.test(b.textContent)).click()); await wait(400);
+await ok('turned back on: drama titles return', async () => assert.ok((await names()).includes('Maniac')));
+await p.close();
+
 console.log(`\n${checks} checks passed`); console.log('PROBLEMS:', problems.length ? '\n' + problems.join('\n') : 'none'); await browser.close(); server.close();
