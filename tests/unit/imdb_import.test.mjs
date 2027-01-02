@@ -21,6 +21,10 @@ t('films only, 1-10 to half stars, date rated kept', () => {
   assert.deepEqual(c.watched, [{ Name: 'Inception', Year: '2010', Date: '2020-03-22' }, { Name: 'Old Film', Year: '1999', Date: '' }]);
   assert.deepEqual(c.ratings, [{ Name: 'Inception', Year: '2010', Rating: '4.5' }, { Name: 'Old Film', Year: '1999', Rating: '1.5' }]);
 });
+t('newer exports write types like tvMovie and tvSeries', () => {
+  const c = imdbToLetterboxd([{ Title: 'A', 'Title Type': 'tvMovie', 'Your Rating': '8' }, { Title: 'B', 'Title Type': 'tvSeries', 'Your Rating': '8' }, { Title: 'C', 'Title Type': 'movie' }]);
+  assert.deepEqual(c.watched.map((w) => w.Name), ['A', 'C']); assert.equal(c.skipped, 1);
+});
 t('the Letterboxd plan takes them as watched, rated films', () => {
   const c = imdbToLetterboxd(csvRecords(CSV));
   const plan = buildPlan({ watched: c.watched, ratings: c.ratings });

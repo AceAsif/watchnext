@@ -5,7 +5,7 @@
 // Only films are imported: shows and episodes on IMDb have no episode history to bring in.
 import { parseCsv } from './letterboxdLogic.js';
 
-const FILM_TYPES = new Set(['movie', 'tv movie', 'video', 'short']);
+const FILM_TYPES = new Set(['movie', 'tvmovie', 'video', 'short']); // spaces dropped: "TV Movie" and "tvMovie" both match
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** True when the CSV text looks like an IMDb ratings export. */
@@ -21,7 +21,7 @@ export function imdbToLetterboxd(records) {
   let skipped = 0;
   for (const r of records || []) {
     const name = String(r.Title || '').trim();
-    if (!name || !FILM_TYPES.has(String(r['Title Type'] || 'movie').trim().toLowerCase())) { skipped++; continue; }
+    if (!name || !FILM_TYPES.has(String(r['Title Type'] || 'movie').replace(/\s+/g, '').toLowerCase())) { skipped++; continue; }
     const year = /^\d{4}$/.test(String(r.Year || '').trim()) ? String(r.Year).trim() : '';
     const day = String(r['Date Rated'] || '').trim();
     watched.push({ Name: name, Year: year, Date: DAY.test(day) ? day : '' });
