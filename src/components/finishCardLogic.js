@@ -82,12 +82,14 @@ export function finishFacts(show, bulk) {
 }
 
 export function finishStatCells(f) {
+  if (Array.isArray(f.cells)) return f.cells; // the episode reaction card brings its own (episodeCardLogic.js)
   const cells = [[f.episodes.toLocaleString(), f.episodes === 1 ? 'EPISODE' : 'EPISODES'], [f.hours.toLocaleString(), f.hours === 1 ? 'HOUR' : 'HOURS']];
   if (f.days != null) cells.push([f.days.toLocaleString(), f.days === 1 ? 'DAY' : 'DAYS']);
   return cells;
 }
 
 export function finishDatesLine(f) {
+  if (typeof f.datesLine === 'string') return f.datesLine; // episode card: the note
   if (!f.finishedDate) return '';
   return f.startedDate && f.startedDate !== f.finishedDate
     ? `Started ${fmtDay(f.startedDate)} · Finished ${fmtDay(f.finishedDate)}`

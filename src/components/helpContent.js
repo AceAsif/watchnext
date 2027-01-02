@@ -81,6 +81,7 @@ export const HELP_SECTIONS = [
         a: [
           'Show: use “Your rating” on the show page. Half stars are allowed.',
           'Episode: after you watch it, tap the speech bubble on the episode row. You can give stars, pick a reaction and write a note. All your notes are in Stats → “Your notes”.',
+          'Once an episode has stars, a reaction or a note, its bubble has “Share a card of this episode”: a picture with the poster, your reaction, stars and note, to share or save.',
         ],
       },
       {
