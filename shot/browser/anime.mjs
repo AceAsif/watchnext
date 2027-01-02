@@ -121,6 +121,7 @@ ok('next-episode countdown shown', () => assert.match(t3, /Episode 26 ·[\s\S]*\
 
 await p.keyboard.press('Escape'); await wait(400);
 assert.match(await text(p), /AniList · TV · 25 eps · Airing/); checks++; console.log('  PASS page row summarises link');
+assert.equal(await p.evaluate(() => (document.querySelector('[data-testid=anime-countdown]') || {}).textContent), 'Next: episode 26 in 2 d'); checks++; console.log('  PASS page row shows the countdown to the next episode');
 assert.match(await text(p), /Re:ゼロから始める異世界生活 · Re:Zero kara Hajimeru Isekai Seikatsu/); checks++; console.log('  PASS hero alt-title line');
 await shot(p, '04_page_linked', true);
 

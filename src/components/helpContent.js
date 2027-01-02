@@ -124,6 +124,11 @@ export const HELP_SECTIONS = [
         a: ['Tap the heart (♥) on the show page. Favourites come first on Shows and Up Next.'],
       },
       {
+        id: 'anime-next',
+        q: 'When is the next episode of my anime?',
+        a: ['Link the show to AniList (show page → “Anime details”). While it is airing, the show page then says “Next: episode 5 in 3 d” under Anime details. Open Anime details and tap refresh for the latest date.'],
+      },
+      {
         id: 'wrong-show',
         q: 'The show has the wrong poster or episodes.',
         a: ['It is probably matched to the wrong show on TMDB. On the show page tap ⋯ → “Fix TMDB match” and pick the right one.'],
