@@ -36,7 +36,7 @@ Plan items that turned out to be built already, or covered by another feature:
 - 18 (Season premiere list): skipped: covered by On the way, and by the Clean up / Duplicates cards
 - 20 (Library health report): skipped: covered by On the way, and by the Clean up / Duplicates cards
 
-## Built, PR open (6)
+## Built, PR open (7)
 
 Built and tested, waiting for review. Nothing here is merged.
 
@@ -48,8 +48,9 @@ Built and tested, waiting for review. Nothing here is merged.
 | #29 | Limit TMDB retries on too many requests | 47 | 2027-01-01 |
 | #30 | Add Copy app info button for bug reports | 49 | 2027-01-01 |
 | #31 | Add a catch-up plan to the show page | 21 | 2027-01-01 |
+| #42 | Print the Year in review card | 38 | 2027-01-02 |
 
-## Remaining planned (38)
+## Remaining planned (37)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -80,7 +81,6 @@ Built and tested, waiting for review. Nothing here is merged.
 | 35 | Cost per hour | Service price ÷ hours watched there | M | Prices typed by you |
 | 36 | Services to Subnib | Export "my services" as a Subnib backup file | S | - |
 | 37 | Bengali UI | The app in Bengali | M | Needs a human check |
-| 38 | Year report print | A printable year report page | S | - |
 | 39 | Episode reaction card | A share image for one episode | S | - |
 | 40 | Anime countdown | Time to the next episode of airing anime | S | AniList calls |
 | 41 | Pin a show | Keep one show at the top of Continue watching | S | - |
