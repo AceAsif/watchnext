@@ -202,13 +202,14 @@ export function ImportCard({ command, copied, onCopy, onChoose, fileRef, onFile 
 export function LetterboxdCard({ st, onChoose, fileRef, onFiles, onStart, onStop, onReset }) {
   const pct = st.phase === 'running' && st.total ? Math.round((st.done / st.total) * 100) : 0;
   return (
-    <SetCard icon={I.upload} label="Import" title="Import from Letterboxd">
+    <SetCard icon={I.upload} label="Import" title="Import from Letterboxd or IMDb">
       {st.phase === 'idle' && (
         <>
           <p className="sd-setp">
             On letterboxd.com go to Settings → Import &amp; Export → <b>Export your data</b>, then choose the zip it gives you
             (or just <code>watched.csv</code>, <code>diary.csv</code>, <code>ratings.csv</code> and <code>watchlist.csv</code>).
           </p>
+          <p className="sd-setp">IMDb: on imdb.com open <b>Your ratings</b>, tap ⋯ → <b>Export</b>, then choose that CSV here. Your films and ratings come in (IMDb's 1–10 become ½–5 stars).</p>
           <input ref={fileRef} type="file" accept=".zip,.csv,application/zip,text/csv" multiple onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} style={{ display: 'none' }} aria-label="Letterboxd file" data-testid="lb-file" />
           <button type="button" className="sd-setbtn primary" onClick={onChoose}>{I.upload} Choose Letterboxd file</button>
         </>
