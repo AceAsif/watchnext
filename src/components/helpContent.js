@@ -274,6 +274,11 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'flight-mode',
+        q: 'Can I see posters on a plane (offline)?',
+        a: ['Your library works offline. Before you fly, tap “✈ Save posters for offline” at the bottom of Up Next while you are online: it downloads the posters of everything on Up Next, so they show without internet.'],
+      },
+      {
         id: 'notifications',
         q: 'Does WatchNext send notifications or reminders for new episodes?',
         a: [
