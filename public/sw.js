@@ -7,6 +7,15 @@
 const BUILD = '__BUILD_ID__';
 const APP_CACHE = 'watchnext-app-' + BUILD;
 const IMG_CACHE = 'watchnext-img'; // stable across deploys — posters never change
+// Poster cache cap: keep at most IMG_MAX images (a poster is ~10-30 KB, so roughly 20-45 MB).
+// shortcut: drops the oldest SAVED first (not the least used), fine while posters are small; use LRU if it matters.
+const IMG_MAX = 1500;
+let trimming = null;
+async function trimImages(cache, max = IMG_MAX) {
+  const keys = await cache.keys(); // oldest first
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));
+}
+const trimSoon = (cache) => { if (!trimming) trimming = trimImages(cache).catch(() => {}).finally(() => { trimming = null; }); };
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -43,7 +52,7 @@ self.addEventListener('fetch', (e) => {
           hit ||
           fetch(req).then((res) => {
             const copy = res.clone();
-            caches.open(IMG_CACHE).then((c) => c.put(req, copy));
+            caches.open(IMG_CACHE).then((c) => c.put(req, copy).then(() => trimSoon(c)));
             return res;
           })
       )
