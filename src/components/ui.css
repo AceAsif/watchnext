@@ -2243,3 +2243,13 @@ button.sd-cmp-main:focus-visible { outline: 2px solid var(--amber); outline-offs
 .sd-stale-name { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center;
   background: none; border: 0; padding: 0; color: var(--text); text-align: left; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .sd-stale-name small { color: var(--text-dim); font-size: 13px; }
+
+/* Cost per hour (Stats → Breakdown, CostPerHour.jsx) */
+.sd-cph-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sd-cph-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--sd-line-soft); }
+.sd-cph-row:first-child { border-top: 0; }
+.sd-cph-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sd-cph-name small { font-size: 12px; color: var(--text-dim); }
+.sd-cph-price { display: flex; align-items: center; gap: 4px; color: var(--text-dim); }
+.sd-cph-price input { width: 88px; height: 40px; }
+

@@ -11,6 +11,7 @@ import { cardGoals } from '../components/goalsLogic.js';
 import { platformById } from '../components/PlatformPicker.jsx';
 import Heatmap from '../components/Heatmap.jsx';
 import YourTaste from '../components/YourTaste.jsx';
+import CostPerHour from '../components/CostPerHour.jsx';
 import AchievementsView from '../components/AchievementsView.jsx';
 import WorldView from '../components/WorldView.jsx';
 import SyncingNote, { useLibrarySyncing } from '../components/SyncingNote.jsx';
@@ -640,6 +641,7 @@ export default function Stats({ onOpenNotes, onOpenCompare, startTab = 'Overview
       </div>
       <div className="sd-stack">
         <YourTaste state={state} />
+        <CostPerHour shows={state.shows} movies={state.movies} today={todayIso} />
         {(base.platformRows.length > 0 || base.untaggedTitles > 0) && (
           <Section title="Where you watch">
             {base.platformRows.length > 0 ? (

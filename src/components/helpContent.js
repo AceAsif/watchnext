@@ -319,6 +319,11 @@ export const HELP_SECTIONS = [
         ],
       },
       {
+        id: 'cost-per-hour',
+        q: 'How much does each streaming service cost me per hour?',
+        a: ['Stats → Breakdown → “Cost per hour”. Type what each service costs a month. WatchNext divides it by the hours you watched there in the last 30 days. It uses “Where you watch” on each show and film, so set that first (or run “Detect platforms” on the Shows tab). Prices stay on this device.'],
+      },
+      {
         id: 'time-of-day',
         q: 'What is “By time of day” in Habits?',
         a: [
