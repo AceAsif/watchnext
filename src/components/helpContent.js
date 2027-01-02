@@ -276,7 +276,7 @@ export const HELP_SECTIONS = [
       {
         id: 'anniversary',
         q: 'What is “Anniversary” on Up Next?',
-        a: ['On the day you started a favourite show (♥) one or more years ago, Up Next says so, for example “1 year since you started Dark ♥”. Tap it to open the show. Days that only hold a big import are not counted.'],
+        a: ['On the day you started a favourite show (♥) one or more years ago, Up Next says so, for example “1 year since you started Dark ♥”. Tap it to open the show. Shows with imported history are left out, because their real start day is not known.'],
       },
       {
         id: 'notifications',
